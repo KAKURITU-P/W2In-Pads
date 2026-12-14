@@ -10,11 +10,12 @@ WingRDPad-VN / WingRDPad-FX の外観・操作体系・入力挙動を忠実に�
 
 | パッケージ | ID | バージョン | 状態 |
 | --- | --- | --- | --- |
-| VN | `dev.w2in.vn` | 0.2.2（未リリース） | 未署名の検証用ビルド |
-| FX | `dev.w2in.fx` | 0.2.2（未リリース） | 未署名の検証用ビルド |
+| VN | `dev.w2in.vn` | 0.2.3 | 署名付き Release 候補（未公開） |
+| FX | `dev.w2in.fx` | 0.2.3 | 署名付き Release 候補（未公開） |
 
-パッケージ ID は既存の公式 W2IN 版から変更していない。秘密鍵は含まず、
-署名済みリリースは鍵の保持者が作成する（[`SIGNING.md`](SIGNING.md)）。
+パッケージ ID は既存の公式 W2IN 版から変更していない。v0.2.3 から
+`dev.w2in.pads` で署名する。秘密鍵はリポジトリ外で管理し、含めていない
+（[`SIGNING.md`](SIGNING.md)）。未署名の開発用ビルドは `dist/dev/` に置く。
 
 本家 Android アプリのアイコンを `assets/icon.png` として同梱し、manifest の
 `icon` に指定している。アイコン表示には W2IN Box **beta.8 以降**が必要で、
@@ -34,21 +35,31 @@ beta.7 でもパッケージ自体は実行できる（[`docs/icon-migration.md`
 
 ## ビルド
 
-必要: Python 3.11+（標準ライブラリのみ）。Android SDK や Node.js は不要。
+必要: Python 3.11+。未署名ビルドは標準ライブラリのみ、署名付きビルドは
+`cryptography`（[`requirements-signing.txt`](requirements-signing.txt)）。
+Android SDK や Node.js は不要。
 
 ```powershell
-python tools/build_w2in.py packages/vn dist/VN.w2in
-python tools/build_w2in.py packages/fx dist/FX.w2in
+# 開発用（未署名）
+python tools/build_w2in.py packages/vn dist/dev/VN.w2in
+python tools/build_w2in.py packages/fx dist/dev/FX.w2in
+
+# 公式配布用（署名付き。鍵が無い/不一致なら失敗し、未署名へフォールバックしない）
+python tools/build_release.py --key %USERPROFILE%/.w2in-pads/keys/dev.w2in.pads.private
+
 python tools/inspect_w2in.py dist/VN.w2in
 ```
 
-ビルドは決定的である（同じ入力から同じバイト列）。ZIP エントリは固定順・
+ビルドは決定的である（同じ入力と鍵から同じバイト列）。ZIP エントリは固定順・
 1980-01-01 のタイムスタンプ、manifest はキーを辞書順に並べた安定 JSON、
-`integrity.files` は全 content ファイルの SHA-256 を持つ。
+`integrity.files` は全 content ファイルの SHA-256 を持つ。署名は manifest の
+バイト列に対して Ed25519 で行い、`META-INF/publisher.json` と
+`publisher.sig` を追加する。
 
 `tools/build_w2in.py` は W2IN 0.1 の公開パッケージ形式を独自実装したもので、
 Runtime Core を import しない。出力が W2IN `v0.1.0-beta.8` の公式
-`PackageReader` で読めることは移管時に確認済み。
+`PackageReader` で読めること、署名が公式ツールとバイト単位で一致することは
+移管時に確認済み。
 
 ## テスト
 
@@ -56,7 +67,7 @@ Runtime Core を import しない。出力が W2IN `v0.1.0-beta.8` の公式
 # モデルテスト（js2py が必要）
 python tools/run_js_tests.py tests/vn_model.test.js tests/fx_model.test.js
 
-# パッケージビルダーのテスト（標準ライブラリのみ）
+# パッケージビルダーのテスト（署名を含む）
 python -m unittest discover -s tests -p "test_*.py"
 
 # i18n キーの抜け検査
@@ -79,9 +90,20 @@ tests/                     モデルテスト、ブラウザ操作テスト、�
 verification/              プレビュー用モック SDK、画面キャプチャ、比較画像
 docs/                      移植・検証記録、来歴、ポインタ倍率、仕様確認事項
 spec/w2in-0.1/             W2IN 参照スキーマと SDK 型定義（固定コミット）
-signing/                   署名方針と公開鍵の参照（秘密鍵なし）
-dist/                      ビルド済み .w2in（未署名）
+signing/                   署名方針、公開鍵、鍵メタデータ（秘密鍵なし）
+dist/                      署名付き Release 候補 .w2in と SHA256SUMS.txt
+dist/dev/                  未署名の開発用 .w2in
 ```
+
+## リリース・移行
+
+- バージョンの軸（spec / protocol / Runtime / パッケージ / Release）:
+  [`docs/versioning.md`](docs/versioning.md)
+- 未署名版から署名付き版への移行:
+  [`docs/migration-unsigned-to-signed.md`](docs/migration-unsigned-to-signed.md)
+- W2IN 基盤への上書き更新要求:
+  [`docs/change-request-w2in.md`](docs/change-request-w2in.md)
+- v0.2.3 は未公開。v0.2.1 / v0.2.2 の Release は変更しない。
 
 ## データ互換性
 

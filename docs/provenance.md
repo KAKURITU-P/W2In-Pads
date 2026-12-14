@@ -43,4 +43,5 @@ UI XML の固定 dp 値（32 dp の接続ドット = 86 px など）から推定
 | --- | --- |
 | 0.2.0 | W2IN の既存 VN/FX を本家ソースから忠実移植し直した版（移管元） |
 | 0.2.1 | ポインタ移動量の再評価。legacy adapter は dx を倍化しないため、パッケージ側の 1/2 補正を 1.0 に修正（`docs/pointer-scaling.md`） |
-| 0.2.2 | 本家アイコンを `assets/icon.png` として追加し、manifest の `icon` に指定（未リリース。W2IN beta.8 の PackageReader で検証、beta.7 でも実行可能。`docs/icon-migration.md`） |
+| 0.2.2 | 本家アイコンを `assets/icon.png` として追加し、manifest の `icon` に指定（W2IN beta.8 の PackageReader で検証、beta.7 でも実行可能。`docs/icon-migration.md`） |
+| 0.2.3 | 公式配布鍵 `dev.w2in.pads` による Ed25519 署名を追加（未リリース候補）。`SIGNING.md`, `docs/versioning.md`, `docs/migration-unsigned-to-signed.md` |

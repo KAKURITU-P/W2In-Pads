@@ -47,6 +47,7 @@ licenses remain with them.
 
 ## Development-only tools
 
-`js2py` (model tests), Pillow (capture comparison) and Chromium (browser
-interaction tests) are optional local tools. They are not bundled or required
-by the packages.
+`js2py` (model tests), Pillow (capture comparison), Chromium (browser
+interaction tests) and `cryptography` (signed builds and signature
+verification) are optional local tools. They are not bundled or required by
+the packages at runtime.

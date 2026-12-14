@@ -153,6 +153,116 @@ class BuilderTest(unittest.TestCase):
             assert_rejected("not-image", valid_manifest(), "assets/icon.png", b"not an image")
             assert_rejected("empty", valid_manifest(), "assets/icon.png", b"")
 
+    def test_signed_package(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = self.make_package(root)
+            key_path, public_key = self.make_key(root / "test.private")
+            output = root / "signed.w2in"
+            result = build_w2in.build(package, output, key_path, "test.key")
+            self.assertTrue(result["signed"])
+            full = build_w2in.verify_package_full(output.read_bytes())
+            self.assertTrue(full["signature"]["present"])
+            self.assertTrue(full["signature"]["verified"])
+            self.assertEqual(full["signature"]["keyId"], "test.key")
+            self.assertEqual(full["signature"]["publicKeySha256"],
+                             build_w2in.sha256_hex(public_key))
+            self.assertIn("META-INF/publisher.sig", full["meta"])
+            self.assertIn("META-INF/publisher.json", full["meta"])
+
+    def test_unsigned_package_has_no_signature(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = self.make_package(root)
+            output = root / "unsigned.w2in"
+            result = build_w2in.build(package, output)
+            self.assertFalse(result["signed"])
+            full = build_w2in.verify_package_full(output.read_bytes())
+            self.assertFalse(full["signature"]["present"])
+
+    def test_tampered_signed_package_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = self.make_package(root)
+            key_path, _ = self.make_key(root / "test.private")
+            output = root / "signed.w2in"
+            build_w2in.build(package, output, key_path, "test.key")
+
+            with zipfile.ZipFile(output) as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+
+            manifest_tampered = dict(entries)
+            manifest_tampered["manifest.json"] = entries["manifest.json"].replace(
+                b'"version": "1.2.3"', b'"version": "9.9.9"')
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.verify_package_full(self.rezip(manifest_tampered))
+
+            content_tampered = dict(entries)
+            content_tampered["content/app.js"] = b"var b = 2;\n"
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.verify_package_full(self.rezip(content_tampered))
+
+    def test_different_signing_keys_are_distinguished(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = self.make_package(root)
+            key1, public1 = self.make_key(root / "one.private")
+            key2, public2 = self.make_key(root / "two.private")
+            out1 = root / "one.w2in"
+            out2 = root / "two.w2in"
+            build_w2in.build(package, out1, key1, "key.one")
+            build_w2in.build(package, out2, key2, "key.two")
+            one = build_w2in.verify_package_full(out1.read_bytes())["signature"]
+            two = build_w2in.verify_package_full(out2.read_bytes())["signature"]
+            self.assertNotEqual(public1, public2)
+            self.assertNotEqual(one["publicKeySha256"], two["publicKeySha256"])
+            self.assertEqual(one["keyId"], "key.one")
+            self.assertEqual(two["keyId"], "key.two")
+
+    def test_signing_errors_stop_the_build(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = self.make_package(root)
+            key_path, _ = self.make_key(root / "test.private")
+            output = root / "never.w2in"
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.build(package, output, key_path, None)
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.build(package, output, None, "test.key")
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.build(package, output, root / "missing.private", "test.key")
+            bad_key = root / "bad.private"
+            bad_key.write_text("not a base64 key!", encoding="utf-8")
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.build(package, output, bad_key, "test.key")
+            short_key = root / "short.private"
+            short_key.write_text(base64.b64encode(b"short").decode(), encoding="utf-8")
+            with self.assertRaises(build_w2in.PackageError):
+                build_w2in.build(package, output, short_key, "test.key")
+            self.assertFalse(output.exists(), "a failed signed build must not write output")
+
+    def make_key(self, path: Path) -> tuple[Path, bytes]:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        private = Ed25519PrivateKey.generate()
+        seed = private.private_bytes(
+            serialization.Encoding.Raw,
+            serialization.PrivateFormat.Raw,
+            serialization.NoEncryption())
+        public = private.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        path.write_text(base64.b64encode(seed).decode("ascii"), encoding="utf-8")
+        return path, public
+
+    @staticmethod
+    def rezip(entries: dict[str, bytes]) -> bytes:
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, data in entries.items():
+                archive.writestr(name, data)
+        return buffer.getvalue()
+
     def test_stable_json_matches_reference_shape(self) -> None:
         value = {"b": [1, {"d": True, "c": None}], "a": "x"}
         expected = (

@@ -1,0 +1,7 @@
+{
+  "keyId": "dev.w2in.pads",
+  "algorithm": "ed25519",
+  "publicKey": "zrErjR9Doi889ngh1D6tvBQC0RWJ4MMs+PHm78IQF0E=",
+  "publicKeySha256": "e03a55d8cc7471015acfecbfb3297ad490f6607a7058eca6081eca346aa2e82d",
+  "privateKey": "managed outside this repository; see SIGNING.md"
+}

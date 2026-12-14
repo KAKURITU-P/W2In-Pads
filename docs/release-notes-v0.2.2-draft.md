@@ -1,6 +1,7 @@
-# W2In-Pads v0.2.2 (draft, not released)
+# W2In-Pads v0.2.2
 
-> この文書は Release 承認待ちの下書きである。まだ公開していない。
+> v0.2.2 として公開済み（2026-12-14）。この文書は公開前の下書き時点の記録である。
+> 実際の Release Notes は GitHub の v0.2.2 を参照。
 
 ## 日本語
 

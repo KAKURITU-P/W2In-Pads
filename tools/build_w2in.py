@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Build a deterministic, unsigned W2IN 0.1 package.
+"""Build a deterministic W2IN 0.1 package, optionally signed.
 
 This is an independent implementation of the public package format pinned to
-W2IN v0.1.0-beta.7 (docs/05-package-format.md). It does not import Runtime Core.
+W2IN v0.1.0-beta.8 (docs/05-package-format.md). It does not import Runtime Core.
 
 Usage:
-    python tools/build_w2in.py packages/vn dist/VN.w2in
-    python tools/build_w2in.py packages/fx dist/FX.w2in
+    python tools/build_w2in.py packages/vn dist/dev/VN.w2in
+    python tools/build_w2in.py packages/vn dist/VN.w2in --key <private> --key-id <id>
 
-The output is unsigned. A signed release must be produced by the holder of the
-official publisher key; no private key belongs in this repository.
+Without --key the output is unsigned. With --key and --key-id the manifest is
+signed with Ed25519 and META-INF/publisher.json + publisher.sig are added. A
+failed signing operation stops the build; it never falls back to unsigned.
+The private key is never printed.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
+import io
 import json
 import re
 import sys
@@ -273,8 +277,8 @@ def collect_files(source: Path) -> dict[str, bytes]:
     return files
 
 
-def write_zip(entries: dict[str, bytes], output: Path) -> bytes:
-    buffer = __import__("io").BytesIO()
+def build_zip(entries: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, data in entries.items():
             info = zipfile.ZipInfo(name, date_time=ZIP_TIMESTAMP)
@@ -283,15 +287,10 @@ def write_zip(entries: dict[str, bytes], output: Path) -> bytes:
             info.external_attr = 0
             info.internal_attr = 0
             archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
-    payload = buffer.getvalue()
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(payload)
-    return payload
+    return buffer.getvalue()
 
 
-def read_package(payload: bytes) -> tuple[dict, dict[str, bytes]]:
-    import io
-
+def read_package(payload: bytes) -> tuple[dict, bytes, dict[str, bytes], dict[str, bytes]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         names = archive.namelist()
         if len(names) != len(set(names)):
@@ -301,12 +300,64 @@ def read_package(payload: bytes) -> tuple[dict, dict[str, bytes]]:
                 raise PackageError(f"unsafe ZIP entry: {name!r}")
         manifest_raw = archive.read("manifest.json")
         manifest = json.loads(manifest_raw.decode("utf-8"))
-        files = {name: archive.read(name) for name in names if name != "manifest.json"}
-    return manifest, files
+        content: dict[str, bytes] = {}
+        meta: dict[str, bytes] = {}
+        for name in names:
+            if name == "manifest.json":
+                continue
+            data = archive.read(name)
+            if name.startswith("META-INF/"):
+                meta[name] = data
+            else:
+                content[name] = data
+    return manifest, manifest_raw, content, meta
 
 
-def verify_package(payload: bytes) -> tuple[dict, dict[str, bytes]]:
-    manifest, files = read_package(payload)
+def verify_signature(meta: dict[str, bytes], manifest_raw: bytes) -> dict:
+    signature = meta.get("META-INF/publisher.sig")
+    publisher_raw = meta.get("META-INF/publisher.json")
+    if signature is None and publisher_raw is None:
+        return {"present": False, "verified": False, "keyId": None,
+                "publicKey": None, "publicKeySha256": None}
+    if signature is None or publisher_raw is None:
+        raise PackageError("incomplete signature metadata")
+    try:
+        publisher = json.loads(publisher_raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise PackageError(f"invalid META-INF/publisher.json: {error}") from error
+    if not isinstance(publisher, dict):
+        raise PackageError("invalid META-INF/publisher.json")
+    if publisher.get("algorithm") != "ed25519":
+        raise PackageError("unsupported signature algorithm")
+    key_id = publisher.get("keyId")
+    if not isinstance(key_id, str) or not 1 <= len(key_id) <= 128:
+        raise PackageError("signature keyId is missing or too long")
+    try:
+        public_key = base64.b64decode(str(publisher.get("publicKey", "")), validate=True)
+    except Exception as error:  # noqa: BLE001 - any Base64 error is invalid input
+        raise PackageError(f"invalid signature publicKey: {error}") from error
+    if len(public_key) != 32:
+        raise PackageError("signature publicKey must be 32 bytes")
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except ImportError as error:
+        raise PackageError("cryptography is required to verify signed packages") from error
+    try:
+        Ed25519PublicKey.from_public_bytes(public_key).verify(signature, manifest_raw)
+    except InvalidSignature as error:
+        raise PackageError("signature verification failed") from error
+    return {
+        "present": True,
+        "verified": True,
+        "keyId": key_id,
+        "publicKey": base64.b64encode(public_key).decode("ascii"),
+        "publicKeySha256": sha256_hex(public_key),
+    }
+
+
+def verify_package_full(payload: bytes) -> dict:
+    manifest, manifest_raw, files, meta = read_package(payload)
     integrity = manifest.get("integrity") or {}
     hashes = integrity.get("files") or {}
     if integrity.get("algorithm") != "sha256":
@@ -317,10 +368,47 @@ def verify_package(payload: bytes) -> tuple[dict, dict[str, bytes]]:
         if hashes[path] != sha256_hex(data):
             raise PackageError(f"integrity mismatch: {path}")
     validate_manifest(manifest, files)
-    return manifest, files
+    signature = verify_signature(meta, manifest_raw)
+    return {
+        "manifest": manifest,
+        "manifestRaw": manifest_raw,
+        "files": files,
+        "meta": meta,
+        "signature": signature,
+    }
 
 
-def build(source: Path, output: Path) -> dict:
+def verify_package(payload: bytes) -> tuple[dict, dict[str, bytes]]:
+    result = verify_package_full(payload)
+    return result["manifest"], result["files"]
+
+
+def load_private_key(path: Path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise PackageError(f"cannot read private key: {error.strerror or error}") from error
+    try:
+        seed = base64.b64decode("".join(text.split()), validate=True)
+    except Exception as error:  # noqa: BLE001 - any Base64 error is invalid input
+        raise PackageError(f"private key is not valid Base64: {error}") from error
+    if len(seed) != 32:
+        raise PackageError("private key must be a 32-byte Ed25519 seed")
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    except ImportError as error:
+        raise PackageError("cryptography is required for signed builds") from error
+    private_key = Ed25519PrivateKey.from_private_bytes(seed)
+    public_key = private_key.public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    return private_key, public_key
+
+
+def build(source: Path, output: Path, key_file: Path | None = None,
+          key_id: str | None = None) -> dict:
+    if (key_file is None) != (key_id is None):
+        raise PackageError("--key and --key-id must be given together")
     manifest = load_manifest(source / "manifest.json")
     files = collect_files(source)
     hashes = {path: sha256_hex(data) for path, data in files.items()}
@@ -333,8 +421,32 @@ def build(source: Path, output: Path) -> dict:
     entries: dict[str, bytes] = {"manifest.json": manifest_bytes}
     for path, data in files.items():
         entries[path] = data
-    payload = write_zip(entries, output)
-    loaded, _ = verify_package(payload)
+
+    signed = key_file is not None
+    if signed:
+        private_key, public_key = load_private_key(key_file)
+        signature = private_key.sign(manifest_bytes)
+        publisher = stable_json({
+            "algorithm": "ed25519",
+            "keyId": key_id,
+            "publicKey": base64.b64encode(public_key).decode("ascii"),
+        }).encode("utf-8")
+        entries["META-INF/publisher.sig"] = signature
+        entries["META-INF/publisher.json"] = publisher
+
+    payload = build_zip(entries)
+    verified = verify_package_full(payload)
+    if signed and not verified["signature"]["verified"]:
+        raise PackageError("self-check: signature does not verify")
+    if not signed and verified["signature"]["present"]:
+        raise PackageError("self-check: unexpected signature")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_name(output.name + ".tmp")
+    temporary.write_bytes(payload)
+    temporary.replace(output)
+
+    loaded = verified["manifest"]
     return {
         "output": str(output),
         "bytes": len(payload),
@@ -342,19 +454,25 @@ def build(source: Path, output: Path) -> dict:
         "version": loaded["version"],
         "manifestSha256": sha256_hex(manifest_bytes),
         "files": sorted(files),
+        "signed": signed,
+        "keyId": key_id if signed else None,
+        "publicKeySha256": verified["signature"]["publicKeySha256"],
     }
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Build a deterministic unsigned W2IN 0.1 package")
+    parser = argparse.ArgumentParser(
+        description="Build a deterministic W2IN 0.1 package (optionally signed)")
     parser.add_argument("source", type=Path, help="package directory containing manifest.json")
     parser.add_argument("output", type=Path, help="output .w2in path")
+    parser.add_argument("--key", type=Path, help="Ed25519 private key (Base64 32-byte seed)")
+    parser.add_argument("--key-id", help="signature key ID stored in META-INF/publisher.json")
     args = parser.parse_args(argv)
     if not args.source.is_dir():
         print(f"error: source directory not found: {args.source}", file=sys.stderr)
         return 2
     try:
-        result = build(args.source, args.output)
+        result = build(args.source, args.output, args.key, args.key_id)
     except PackageError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -362,7 +480,8 @@ def main(argv: list[str]) -> int:
     print(f"bytes:      {result['bytes']}")
     print(f"package:    {result['id']} {result['version']}")
     print(f"manifest:   {result['manifestSha256']}")
-    print("signed:     false")
+    print(f"signed:     {str(result['signed']).lower()}"
+          + (f" ({result['keyId']})" if result["signed"] else ""))
     return 0
 
 

@@ -1,5 +1,9 @@
 # VN / FX 忠実移植（0.2.1）と検証記録
 
+> **0.2.3 の追記**: VN/FX を公式配布鍵 `dev.w2in.pads` で署名した（Release 候補、
+> 未公開）。詳細は [`../SIGNING.md`](../SIGNING.md) と
+> [`versioning.md`](versioning.md)。
+
 > **0.2.2 の追記**: 本家アイコンを `assets/icon.png` として追加し、manifest の
 > `icon` に指定した（W2IN beta.8 対応）。詳細は
 > [`icon-migration.md`](icon-migration.md)。以下の本文は 0.2.1 時点の記録である。

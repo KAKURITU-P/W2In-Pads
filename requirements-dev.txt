@@ -1,0 +1,3 @@
+# Optional local test and capture tools.
+js2py==0.74
+Pillow==13.0.0

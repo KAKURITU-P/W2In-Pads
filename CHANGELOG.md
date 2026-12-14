@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.2.2 - 未リリース
+## 0.2.3 - 未リリース
+
+- 公式配布用 Ed25519 鍵 `dev.w2in.pads` を用意し、VN/FX を署名付きでビルド
+  （公開鍵指紋は `SIGNING.md`）。
+- `tools/build_w2in.py` に `--key` / `--key-id`、`META-INF/publisher.json`、
+  `publisher.sig`、署名検証を追加。鍵指定の欠落・不一致・署名失敗時は
+  未署名へフォールバックせず停止する。
+- `tools/build_release.py` を追加。ピン留めした公開鍵指紋と照合し、
+  VN/FX と `SHA256SUMS.txt` を生成する。
+- W2IN `v0.1.0-beta.8` の公式 `PackageReader` で署名を検証。公式ツールと
+  manifest・署名・publisher.json がバイト単位で一致することを確認。
+- バージョン管理、未署名→署名付き移行、基盤への変更要求を文書化。
+- v0.2.1 / v0.2.2 の Release は変更しない。
+
+## 0.2.2 - 2026-12-14（公開済み）
 
 - VN/FX に本家 Android アプリのアイコンを `assets/icon.png` として追加
   （256×256 PNG、VN 19,460 bytes、FX 19,086 bytes）。出典・合成方法・

@@ -81,8 +81,8 @@ python verification/icons/make_icons.py
   - PNG/JPEG の magic と、1〜1024 の範囲の寸法
 - ビルド時に `integrity.files` が再生成され、`assets/icon.png` の
   SHA-256 も含まれる（`tools/inspect_w2in.py` で確認）。
-- バージョンは未リリースの 0.2.2。公開済み v0.2.1 の Release 成果物は
-  変更していない。
+- バージョンは未リリースの 0.2.3（署名付き Release 候補）。公開済み
+  v0.2.1 / v0.2.2 の Release 成果物は変更していない。
 
 ## 6. 互換性
 
@@ -96,4 +96,4 @@ python verification/icons/make_icons.py
 - パッケージ ID（`dev.w2in.vn`, `dev.w2in.fx`）、publisher、
   ポインタ倍率（1.0）、署名方針は変更していない。
 - 物理端末でのアイコン表示と承認 UI は未検証。実機試験担当の確認を待つ。
-- Release は公開していない（基盤側の実機確認・承認待ち）。
+- Release は公開していない（0.2.3 は基盤側の実機確認・上書き更新仕様の確認待ち）。
