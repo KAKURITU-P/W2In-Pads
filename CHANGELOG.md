@@ -5,11 +5,12 @@
 - VN/FX に本家 Android アプリのアイコンを `assets/icon.png` として追加
   （256×256 PNG、VN 19,460 bytes、FX 19,086 bytes）。出典・合成方法・
   比較画像・SHA-256 は [`docs/icon-migration.md`](docs/icon-migration.md)。
-- Manifest の `icon` フィールドは追加していない。W2IN
-  `docs/19-specification-maturation.md` §19.3 が「Proposed; not implemented」
-  のため、基盤仕様の確定後に追加する。
-- 既存 Runtime（`v0.1.0-beta.7`）での読み込みを確認。`assets/icon.png` は
-  参照されず、画面・機能・保存データ・権限・ポインタ倍率は変更なし。
+- Manifest に `"icon": "assets/icon.png"` を追加（W2IN `v0.1.0-beta.8` /
+  `9b921d2` の `ManifestParser`、JSON Schema、`PackageReader` に準拠）。
+- W2IN Box beta.8 の公式 Runtime Core で VN/FX の読み込みを確認。
+  beta.7 でも読み込み・実行可能だが、アイコンは表示されない
+  （アイコン表示の最低 Runtime は beta.8）。
+- 画面・機能・保存データ・権限・ポインタ倍率は変更なし。
 - 公開済み v0.2.1 Release の成果物は変更しない。
 
 ## 0.2.1 - 2026-12-14

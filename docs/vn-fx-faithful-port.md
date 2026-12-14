@@ -1,5 +1,9 @@
 # VN / FX 忠実移植（0.2.1）と検証記録
 
+> **0.2.2 の追記**: 本家アイコンを `assets/icon.png` として追加し、manifest の
+> `icon` に指定した（W2IN beta.8 対応）。詳細は
+> [`icon-migration.md`](icon-migration.md)。以下の本文は 0.2.1 時点の記録である。
+
 Status: Beta。この文書は W2IN 0.1 の上で WingRDPad-VN / WingRDPad-FX を
 忠実に再現するための、要件抽出・実装・比較・残存差異の記録である。
 

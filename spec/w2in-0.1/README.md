@@ -1,6 +1,6 @@
 # W2IN 0.1 reference material
 
-Pinned reference: **W2IN `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e`**
+Pinned reference: **W2IN `v0.1.0-beta.8` / `9b921d2`**
 (<https://github.com/KAKURITU-P/W2In>).
 
 Files kept here:

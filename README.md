@@ -16,14 +16,14 @@ WingRDPad-VN / WingRDPad-FX の外観・操作体系・入力挙動を忠実に�
 パッケージ ID は既存の公式 W2IN 版から変更していない。秘密鍵は含まず、
 署名済みリリースは鍵の保持者が作成する（[`SIGNING.md`](SIGNING.md)）。
 
-本家 Android アプリのアイコンを `assets/icon.png` として同梱している。
-Manifest の `icon` フィールドは W2IN 基盤側の仕様確定まで使用しない
-（[`docs/icon-migration.md`](docs/icon-migration.md)）。
+本家 Android アプリのアイコンを `assets/icon.png` として同梱し、manifest の
+`icon` に指定している。アイコン表示には W2IN Box **beta.8 以降**が必要で、
+beta.7 でもパッケージ自体は実行できる（[`docs/icon-migration.md`](docs/icon-migration.md)）。
 
 ## W2IN 参照バージョン（固定）
 
 - リポジトリ: <https://github.com/KAKURITU-P/W2In>
-- タグ / コミット: `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e`
+- タグ / コミット: `v0.1.0-beta.8` / `9b921d2`
 - 仕様: W2IN 0.1（`protocolVersion` 1）
 - SDK: Runtime が `/__w2in/sdk.js` として配信するものを使用（同梱しない）
 - Schema / 型定義: [`spec/w2in-0.1/`](spec/w2in-0.1/) に参照時点の
@@ -47,7 +47,7 @@ python tools/inspect_w2in.py dist/VN.w2in
 `integrity.files` は全 content ファイルの SHA-256 を持つ。
 
 `tools/build_w2in.py` は W2IN 0.1 の公開パッケージ形式を独自実装したもので、
-Runtime Core を import しない。出力が W2IN `v0.1.0-beta.7` の公式
+Runtime Core を import しない。出力が W2IN `v0.1.0-beta.8` の公式
 `PackageReader` で読めることは移管時に確認済み。
 
 ## テスト
@@ -93,7 +93,7 @@ dist/                      ビルド済み .w2in（未署名）
 
 ## ポインタ移動量
 
-W2IN `v0.1.0-beta.7` の LegacyTcpTransport は `pointer.move` の dx/dy を
+W2IN `v0.1.0-beta.7` / `beta.8` の LegacyTcpTransport は `pointer.move` の dx/dy を
 変更せず `mouse` へ渡し、WingRDP Display が `SENSITIVITY = 2` を掛ける。
 本家パッドも独自に sensitivity を掛けた値を送るため、パッケージ側の倍率は
 **1.0** が正しい。`docs/04-protocol.md` の `dx*2` 記述とは矛盾しており、

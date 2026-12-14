@@ -7,6 +7,7 @@ Run:
 
 from __future__ import annotations
 
+import base64
 import json
 import io
 import sys
@@ -20,6 +21,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import build_w2in  # noqa: E402
 
+# A valid 1x1 PNG; the builder only validates the header and dimensions.
+ONE_PIXEL_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
 
 def valid_manifest() -> dict:
     return {
@@ -28,6 +33,7 @@ def valid_manifest() -> dict:
         "name": "Test Pad",
         "version": "1.2.3",
         "entry": "content/index.html",
+        "icon": "assets/icon.png",
         "description": "A test package.",
         "protocol": {"min": 1, "max": 1},
         "permissions": {
@@ -46,6 +52,8 @@ class BuilderTest(unittest.TestCase):
         (package / "content" / "index.html").write_text(
             "<!doctype html><title>Test</title>", encoding="utf-8")
         (package / "content" / "app.js").write_text("var a = 1;\n", encoding="utf-8")
+        (package / "assets").mkdir()
+        (package / "assets" / "icon.png").write_bytes(ONE_PIXEL_PNG)
         return package
 
     def test_build_is_deterministic_and_self_verifying(self) -> None:
@@ -59,7 +67,7 @@ class BuilderTest(unittest.TestCase):
             self.assertEqual(first.read_bytes(), second.read_bytes())
             manifest, files = build_w2in.verify_package(first.read_bytes())
             self.assertEqual(manifest["id"], "dev.w2in.test")
-            self.assertEqual(sorted(files), ["content/app.js", "content/index.html"])
+            self.assertEqual(sorted(files), ["assets/icon.png", "content/app.js", "content/index.html"])
             with zipfile.ZipFile(first) as archive:
                 self.assertEqual(archive.namelist()[0], "manifest.json")
                 self.assertEqual(archive.infolist()[0].date_time, (1980, 1, 1, 0, 0, 0))
@@ -108,6 +116,42 @@ class BuilderTest(unittest.TestCase):
                 package = self.make_package(root / f"case{index}", manifest)
                 with self.assertRaises(build_w2in.PackageError, msg=f"case {index}"):
                     build_w2in.build(package, root / f"case{index}.w2in")
+
+    def test_icon_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def assert_rejected(name: str, manifest: dict, icon_path: str,
+                                icon_data: bytes | None) -> None:
+                package = self.make_package(root / name, manifest)
+                target = package / icon_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if icon_data is not None:
+                    target.write_bytes(icon_data)
+                with self.assertRaises(build_w2in.PackageError, msg=name):
+                    build_w2in.build(package, root / (name + ".w2in"))
+
+            missing = valid_manifest()
+            missing["icon"] = "assets/missing.png"
+            assert_rejected("missing", missing, "assets/missing.png", None)
+
+            bad_extension = valid_manifest()
+            bad_extension["icon"] = "assets/icon.svg"
+            assert_rejected("extension", bad_extension, "assets/icon.svg", ONE_PIXEL_PNG)
+
+            reserved = valid_manifest()
+            reserved["icon"] = "META-INF/icon.png"
+            assert_rejected("reserved", reserved, "assets/icon.png", ONE_PIXEL_PNG)
+
+            oversized = b"\x89PNG\r\n\x1a\n" + b"\x00" * (build_w2in.MAX_ICON_BYTES)
+            assert_rejected("oversized", valid_manifest(), "assets/icon.png", oversized)
+
+            huge = (b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 +
+                    (2048).to_bytes(4, "big") + (1).to_bytes(4, "big") + b"\x00" * 8)
+            assert_rejected("dimensions", valid_manifest(), "assets/icon.png", huge)
+
+            assert_rejected("not-image", valid_manifest(), "assets/icon.png", b"not an image")
+            assert_rejected("empty", valid_manifest(), "assets/icon.png", b"")
 
     def test_stable_json_matches_reference_shape(self) -> None:
         value = {"b": [1, {"d": True, "c": None}], "a": "x"}

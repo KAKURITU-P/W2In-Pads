@@ -35,8 +35,7 @@ class PackageIconTest(unittest.TestCase):
             height = int.from_bytes(data[20:24], "big")
             self.assertEqual((width, height), (256, 256), f"{name}: icon dimensions")
             declared = manifest.get("icon")
-            if declared is not None:
-                self.assertEqual(declared, ICON_PATH, f"{name}: manifest icon path")
+            self.assertEqual(declared, ICON_PATH, f"{name}: manifest icon path")
 
     def test_source_assets_match_packages(self) -> None:
         for package_id, source in (("VN.w2in", "vn"), ("FX.w2in", "fx")):

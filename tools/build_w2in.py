@@ -28,6 +28,8 @@ MAX_TOTAL_BYTES = 32 * 1024 * 1024
 MAX_MANIFEST_BYTES = 64 * 1024
 MAX_PATH_LENGTH = 180
 MAX_PERMISSIONS = 16
+MAX_ICON_BYTES = 512 * 1024
+MAX_ICON_DIMENSION = 1024
 ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 
 KNOWN_PERMISSIONS = {
@@ -162,6 +164,54 @@ def permission_ids(manifest: dict) -> list[str]:
     return ids
 
 
+def icon_dimensions(data: bytes) -> tuple[int, int]:
+    """Mirror PackageReader.validateIcon (W2IN v0.1.0-beta.8)."""
+    if len(data) >= 24 and data[:4] == b"\x89PNG":
+        width = int.from_bytes(data[16:20], "big")
+        height = int.from_bytes(data[20:24], "big")
+        return width, height
+    if len(data) >= 4 and data[:2] == b"\xff\xd8":
+        index = 2
+        while index + 9 < len(data):
+            if data[index] != 0xFF:
+                index += 1
+                continue
+            marker = data[index + 1]
+            if marker in list(range(0xC0, 0xC4)) + list(range(0xC5, 0xC8)) + \
+                    list(range(0xC9, 0xCC)) + list(range(0xCD, 0xD0)):
+                height = (data[index + 5] << 8) | data[index + 6]
+                width = (data[index + 7] << 8) | data[index + 8]
+                return width, height
+            length = (data[index + 2] << 8) | data[index + 3]
+            if length < 2:
+                break
+            index += 2 + length
+        raise PackageError("invalid JPEG icon")
+    raise PackageError("icon must be PNG or JPEG")
+
+
+def validate_icon(manifest: dict, files: dict[str, bytes]) -> None:
+    icon = manifest.get("icon")
+    if icon is None:
+        return
+    if not isinstance(icon, str):
+        raise PackageError("icon must be a string")
+    extension = icon.rsplit(".", 1)[-1].lower() if "." in icon else ""
+    if (not safe_path(icon)
+            or icon == "manifest.json"
+            or icon.startswith(("META-INF/", ".w2in/", "__w2in/"))
+            or extension not in ("png", "jpg", "jpeg")):
+        raise PackageError(f"invalid icon path: {icon!r}")
+    data = files.get(icon)
+    if data is None:
+        raise PackageError(f"icon is missing: {icon}")
+    if len(data) > MAX_ICON_BYTES:
+        raise PackageError("icon is too large")
+    width, height = icon_dimensions(data)
+    if not (1 <= width <= MAX_ICON_DIMENSION and 1 <= height <= MAX_ICON_DIMENSION):
+        raise PackageError("icon dimensions are out of range")
+
+
 def validate_manifest(manifest: dict, files: dict[str, bytes]) -> None:
     package_id = manifest.get("id")
     if not isinstance(package_id, str) or not 3 <= len(package_id) <= 64 or not ID_RE.match(package_id):
@@ -195,6 +245,7 @@ def validate_manifest(manifest: dict, files: dict[str, bytes]) -> None:
     if minimum < 1 or maximum < minimum or not minimum <= 1 <= maximum:
         raise PackageError("protocol must include version 1")
     permission_ids(manifest)
+    validate_icon(manifest, files)
 
 
 def collect_files(source: Path) -> dict[str, bytes]:

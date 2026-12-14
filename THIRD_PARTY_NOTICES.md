@@ -13,6 +13,9 @@ licenses remain with them.
 - Used for: VN screen layout, interaction model, presets, JSON formats,
   key catalog and Japanese/English strings. The W2IN implementation is a
   rewrite in HTML/CSS/JavaScript; the upstream source was the reference.
+  The package launcher icon is composed from this project's adaptive icon
+  resources (`mipmap-xxxhdpi/ic_launcher_foreground.png`, `ic_launcher.xml`,
+  `values/colors.xml`).
 
 ## WingRDPad-FX
 
@@ -21,7 +24,8 @@ licenses remain with them.
 - Copyright 2026 かくりつ（確率P）
 - License: Apache License 2.0
 - Used for: the 20x24 grid, system row, palette definitions, editing model,
-  trackpad gestures, JSON formats and strings.
+  trackpad gestures, JSON formats and strings. The package launcher icon is
+  composed from this project's adaptive icon resources.
 
 ## W2IN
 

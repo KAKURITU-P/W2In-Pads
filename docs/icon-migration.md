@@ -1,6 +1,6 @@
 # 本家アプリアイコンの移植
 
-Status: 画像資産を準備済み。Manifest の `icon` フィールドは、W2IN 基盤側の仕様確定まで**追加しない**。
+Status: 実装済み（未リリース）。W2IN beta.8 の仕様に合わせて manifest の `icon` を指定した。実機での表示確認は未完了。
 
 ## 1. 参照元
 
@@ -64,29 +64,36 @@ python verification/icons/make_icons.py
 
 ## 5. パッケージへの組み込み
 
-- `assets/icon.png` を VN/FX の両パッケージに含めた。パッケージビルダーは
-  content 以外の安全な相対パスも取り込むため、`manifest.entry`
-  （`content/index.html`）とは別の `assets/` に置ける。
+- `assets/icon.png` を VN/FX の両パッケージに含め、manifest に指定した。
+
+  ```json
+  "icon": "assets/icon.png"
+  ```
+
+- パッケージビルダーは content 以外の安全な相対パスも取り込むため、
+  `manifest.entry`（`content/index.html`）とは別の `assets/` に置ける。
+- `tools/build_w2in.py` は W2IN beta.8 の `ManifestParser` と
+  `PackageReader.validateIcon` に合わせて次を検証する:
+  - 安全な相対パス、`META-INF/`・`.w2in/`・`__w2in/` は不可
+  - 拡張子は `png` / `jpg` / `jpeg`（大文字小文字を問わない）
+  - ファイルがパッケージ内に存在する
+  - 512 KiB 以下
+  - PNG/JPEG の magic と、1〜1024 の範囲の寸法
 - ビルド時に `integrity.files` が再生成され、`assets/icon.png` の
   SHA-256 も含まれる（`tools/inspect_w2in.py` で確認）。
-- Manifest の `"icon"` フィールドは**まだ追加していない**。W2IN の
-  `docs/19-specification-maturation.md` §19.3 はこれを
-  「Proposed; not implemented」としており、確定仕様ではないため。
-  現行 Runtime（`v0.1.0-beta.7`）は未知の manifest フィールドを無視するが、
-  仕様確定前に正式フィールドとして扱わない方針に従う。
 - バージョンは未リリースの 0.2.2。公開済み v0.2.1 の Release 成果物は
   変更していない。
 
 ## 6. 互換性
 
+- W2IN Box **beta.8**（`9b921d2`）の公式 Runtime Core で VN/FX の読み込みを
+  確認した。beta.8 はアイコンを検証・表示する。
+- W2IN Box **beta.7**（`f933ebd`）でも VN/FX の読み込みを確認した。
+  beta.7 は未知の manifest フィールドを無視するため、パッケージは実行できるが
+  アイコンは表示されない。
+- **アイコン表示に必要な最低 Runtime: beta.8。実行のみなら beta.7 でも可。**
 - 画面・機能・操作・プリセット・保存データの形式は変更していない。
 - パッケージ ID（`dev.w2in.vn`, `dev.w2in.fx`）、publisher、
   ポインタ倍率（1.0）、署名方針は変更していない。
-- 追加ファイルは Runtime から参照されないため、既存 Runtime の動作に
-  影響しない。`assets/icon.png` は将来のアイコン対応 Runtime が
-  manifest で参照できるよう同梱しておく。
-- 現行 Runtime での読み込みは `tools/inspect_w2in.py` と、
-  W2IN `v0.1.0-beta.7` の `PackageReader` で確認する（移管時の確認方法）。
-- 仕様確定後に行うこと: manifest へ `"icon": "assets/icon.png"` を追加し、
-  ビルダーの検証（PNG/JPEG、256 推奨、最大 1024、512 KiB、安全なパス、
-  integrity 対象）とテストを更新し、再ビルドする。
+- 物理端末でのアイコン表示と承認 UI は未検証。実機試験担当の確認を待つ。
+- Release は公開していない（基盤側の実機確認・承認待ち）。
