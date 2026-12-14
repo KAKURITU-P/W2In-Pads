@@ -9,8 +9,8 @@
   未署名へフォールバックせず停止する。
 - `tools/build_release.py` を追加。ピン留めした公開鍵指紋と照合し、
   VN/FX と `SHA256SUMS.txt` を生成する。
-- W2IN `v0.1.0-beta.8` の公式 `PackageReader` で署名を検証。公式ツールと
-  manifest・署名・publisher.json がバイト単位で一致することを確認。
+- W2IN `v0.1.0-beta.8` / `v0.1.0-beta.9` の公式 `PackageReader` で署名を検証。
+  公式ツールと manifest・署名・publisher.json がバイト単位で一致することを確認。
 - バージョン管理、未署名→署名付き移行、基盤への変更要求を文書化。
 - v0.2.1 / v0.2.2 の Release は変更しない。
 

@@ -24,7 +24,7 @@ beta.7 でもパッケージ自体は実行できる（[`docs/icon-migration.md`
 ## W2IN 参照バージョン（固定）
 
 - リポジトリ: <https://github.com/KAKURITU-P/W2In>
-- タグ / コミット: `v0.1.0-beta.8` / `9b921d2`
+- タグ / コミット: `v0.1.0-beta.9` / `2b0fed6`
 - 仕様: W2IN 0.1（`protocolVersion` 1）
 - SDK: Runtime が `/__w2in/sdk.js` として配信するものを使用（同梱しない）
 - Schema / 型定義: [`spec/w2in-0.1/`](spec/w2in-0.1/) に参照時点の
@@ -57,7 +57,7 @@ python tools/inspect_w2in.py dist/VN.w2in
 `publisher.sig` を追加する。
 
 `tools/build_w2in.py` は W2IN 0.1 の公開パッケージ形式を独自実装したもので、
-Runtime Core を import しない。出力が W2IN `v0.1.0-beta.8` の公式
+Runtime Core を import しない。出力が W2IN `v0.1.0-beta.9` の公式
 `PackageReader` で読めること、署名が公式ツールとバイト単位で一致することは
 移管時に確認済み。
 

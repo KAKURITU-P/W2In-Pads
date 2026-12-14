@@ -23,7 +23,7 @@ FX `com.kakuritu.wingrdpad.vol2`。
 
 | 対象 | 参照 | 用途 |
 | --- | --- | --- |
-| W2IN | `v0.1.0-beta.8` / `9b921d2` | パッケージ形式、プロトコル、SDK、権限モデル、アイコン仕様 |
+| W2IN | `v0.1.0-beta.9` / `2b0fed6` | パッケージ形式、プロトコル、SDK、権限モデル、アイコン仕様 |
 | WingRDP Display | `v1.4.2` / `f2656aa` | TCP 入力プロトコル、`SENSITIVITY = 2` の確認 |
 
 W2IN の SDK は実行時に `/__w2in/sdk.js` として配信される。このリポジトリには

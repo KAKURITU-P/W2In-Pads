@@ -9,7 +9,7 @@
 | W2IN `specVersion` | `0.1` | W2IN 仕様 |
 | W2IN `protocolVersion` | `1`（manifest `protocol: 1..1`） | W2IN 仕様 |
 | SDK バージョン | `0.1`（Runtime が配信） | W2IN |
-| 参照 Runtime | `v0.1.0-beta.8` / `9b921d2` | W2IN |
+| 参照 Runtime | `v0.1.0-beta.9` / `2b0fed6` | W2IN |
 | 最低対応 Runtime（実行） | `v0.1.0-beta.7` | W2In-Pads の検証範囲 |
 | 最低対応 Runtime（アイコン表示） | `v0.1.0-beta.8` | W2In-Pads の検証範囲 |
 | VN パッケージ | `0.2.3` | `packages/vn/manifest.json` |

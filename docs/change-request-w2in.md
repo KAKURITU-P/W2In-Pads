@@ -1,7 +1,7 @@
 # W2IN 基盤への変更要求: 署名付きパッケージの上書き更新
 
 Status: 要求整理。W2In / SWingRDP のコードは変更していない。参照は W2IN
-`v0.1.0-beta.8` / `9b921d2` と WingRDP `v1.4.2` / `f2656aa`。
+`v0.1.0-beta.9` / `2b0fed6` と WingRDP `v1.4.2` / `f2656aa`。
 
 ## 1. 背景
 

@@ -16,7 +16,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 
 | 役割 | リポジトリ / コミット | 根拠 |
 | --- | --- | --- |
-| 移植先 | W2IN `v0.1.0-beta.8` / `9b921d2`（beta.7 `f933ebd` でも同一） | `docs/04-protocol.md`, `runtime-core`, `transport-legacy` |
+| 移植先 | W2IN `v0.1.0-beta.9` / `2b0fed6`（beta.7〜beta.9 でも同一） | `docs/04-protocol.md`, `runtime-core`, `transport-legacy` |
 | ホスト | WingRDP `v1.4.2` / `f2656aa` | `main-client/.../MainActivity.kt`, `docs/INPUT_PROTOCOL.md` |
 | 本家 VN | `V1.0.1-9-g968e1d9` | `MousePadView.emitMove` |
 | 本家 FX | `V1.0.1` | `GridPadView.emitTpMove` |
@@ -33,7 +33,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 4. 本家パッド: `dx = (指の移動量 * sensitivity).toInt()` を送り、Display が
    さらに 2 倍する。
 
-したがって、実際の beta.7 / beta.8 の経路で本家と一致するのは
+したがって、実際の beta.7〜beta.9 の経路で本家と一致するのは
 **パッケージの dx = 本家パッドの dx（倍率 1.0）** である。
 
 ## 4. なぜ以前は 1/2 だったか
@@ -46,7 +46,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 
 | adapter の実際の挙動 | 本家に合わせる倍率 |
 | --- | --- |
-| `dx` をそのまま送る（beta.7 / beta.8 の実装） | **1.0**（採用） |
+| `dx` をそのまま送る（beta.7〜beta.9 の実装） | **1.0**（採用） |
 | 文書どおり `dx*2` を送る | 0.5 |
 
 ## 5. 実装
@@ -75,7 +75,7 @@ W2IN のセッション仕様そのものではない。将来の transport や�
 1. `pointer.move` の `dx/dy` は、legacy `mouse` イベントの値と同じ単位か。
    それとも 1/2 単位（adapter が 2 倍する）か。`docs/04-protocol.md` と
    `LegacyTcpTransport.kt` のどちらが規範か。
-2. `dx*2` が正しい場合、beta.7 / beta.8 の adapter は仕様に対する実装漏れか。
+2. `dx*2` が正しい場合、beta.7〜beta.9 の adapter は仕様に対する実装漏れか。
    どのバージョンで修正される予定か。
 3. `pointer.move` の単位を今後固定するか。固定するなら、
    legacy 以外の transport も同じ意味論に従うことを仕様に明記してほしい。
