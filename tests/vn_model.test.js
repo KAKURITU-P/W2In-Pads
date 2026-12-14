@@ -58,6 +58,10 @@
     M.entry(null, 28, false, 'none'), 'system entry');
   equal(M.entryFromJson({ mouse: 'left' }).mouse, 'left', 'mouse entry');
   equal(M.entryFromJson({ sc: '0' }).sc, 0, 'missing scan code is 0');
+  equal(M.entryFromJson({ sc: 28, ext: 'false' }).ext, false, 'string false is false');
+  equal(M.entryFromJson({ sc: 28, ext: 'true' }).ext, true, 'string true is true');
+  equal(M.entryFromJson({ sc: 28, ext: 1 }).ext, false, 'number 1 is not a JSON boolean');
+  equal(M.entryFromJson({ sc: 28, ext: true }).ext, true, 'boolean true');
   equal(M.entryToJson(M.entry('S')), { text: 'S' }, 'text JSON');
   equal(M.entryToJson(M.entry(null, 28, false, 'none')),
     { sc: 28, ext: false, mouse: 'none' }, 'system JSON');

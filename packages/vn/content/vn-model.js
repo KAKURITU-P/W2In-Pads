@@ -164,7 +164,11 @@
     if (MOUSE_ACTIONS.indexOf(mouse) < 0) mouse = 'none';
     var sc = parseInt(raw.sc, 10);
     if (isNaN(sc)) sc = 0;
-    return entry(null, sc, !!raw.ext, mouse);
+    // org.json optBoolean: only a boolean or the string "true" is true.
+    var ext = typeof raw.ext === 'boolean'
+      ? raw.ext
+      : (typeof raw.ext === 'string' && raw.ext.toLowerCase() === 'true');
+    return entry(null, sc, ext, mouse);
   }
 
   function entryToJson(e) {

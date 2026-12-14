@@ -15,6 +15,8 @@
   420 ms 長押し、慣性スクロール）。
 - W2IN 参照 `v0.1.0-beta.7` を固定し、manifest schema と SDK 型定義を
   `spec/w2in-0.1/` に保存。
+- VN の JSON 取込で `ext` を org.json の `optBoolean` と同じ規則
+  （boolean または文字列 "true" のみ true）で解釈するよう修正。
 
 ## 0.2.0 - 2026-12-14
 
