@@ -1,0 +1,14 @@
+W2In-Pads
+Copyright 2026 W2IN Pads contributors
+
+This product includes a faithful W2IN port of WingRDPad-VN and WingRDPad-FX,
+developed by kakuritu (確率P). The upstream applications are licensed under the
+Apache License, Version 2.0; their copyright notices remain with those projects.
+
+It also references the public W2IN specification, schema and SDK type
+definitions (https://github.com/KAKURITU-P/W2In), Copyright 2026 W2IN
+contributors, licensed under the Apache License, Version 2.0.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+See THIRD_PARTY_NOTICES.md for the upstream repositories, commits and licenses.

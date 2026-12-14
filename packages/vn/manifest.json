@@ -1,0 +1,61 @@
+{
+  "specVersion": "0.1",
+  "id": "dev.w2in.vn",
+  "name": "W2IN VN Pad",
+  "version": "0.2.1",
+  "entry": "content/index.html",
+  "description": "Faithful W2IN port of WingRDPad-VN 1.0.0: VN action pad with 550 ms save/load hold, backlog swipe/flick, full-area trackpad gestures, 5 actions x 3 slots, presets, and the original VN JSON format with migration from the earlier W2IN port.",
+  "publisher": {
+    "id": "dev.w2in",
+    "name": "W2IN Reference"
+  },
+  "developer": {
+    "name": "W2IN Reference",
+    "url": "https://github.com/KAKURITU-P/W2In"
+  },
+  "permissions": {
+    "required": [
+      {
+        "id": "input.keyboard",
+        "reason": "Visual-novel keys, modifiers, and mapped system keys."
+      },
+      {
+        "id": "input.pointer",
+        "reason": "Trackpad movement, clicks, drag, and two-finger right click."
+      },
+      {
+        "id": "input.scroll",
+        "reason": "Two-finger scrolling, backlog swipe, and wheel mappings."
+      },
+      {
+        "id": "storage.private",
+        "reason": "Save presets and key assignments."
+      },
+      {
+        "id": "display.info",
+        "reason": "Follow the host language, theme, and touchpad settings."
+      },
+      {
+        "id": "storage.document",
+        "reason": "Import and export VN preset JSON through the user's file picker."
+      },
+      {
+        "id": "feedback.haptic",
+        "reason": "Confirm key presses, long presses, and save/load completion."
+      },
+      {
+        "id": "clipboard.write",
+        "reason": "Copy exported preset JSON to the clipboard on user request."
+      }
+    ],
+    "optional": []
+  },
+  "protocol": {
+    "min": 1,
+    "max": 1
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "files": {}
+  }
+}

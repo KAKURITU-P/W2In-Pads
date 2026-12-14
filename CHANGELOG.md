@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.2.1 - 2026-12-14
+
+- ポインタ移動量を再評価し、パッケージ側の 1/2 補正を 1.0 に修正した。
+  W2IN `v0.1.0-beta.7` の LegacyTcpTransport は `pointer.move` の dx/dy を
+  変更せず、WingRDP Display が `SENSITIVITY = 2` を適用するため。
+  `docs/04-protocol.md` の `dx*2` 記述との矛盾は
+  `docs/pointer-scaling.md` に記録した。
+- W2In-Pads へ移管。W2IN 本体から独立したリポジトリ構成にした。
+- W2IN に依存しない決定的パッケージビルダー
+  `tools/build_w2in.py` とインスペクタを追加。
+- ブラウザ操作テストを 16 件に拡張（VN: プリセット UI、自然スクロール、
+  バックログ下フリック、長押しキャンセル。FX: タップ、2 本指タップ、
+  420 ms 長押し、慣性スクロール）。
+- W2IN 参照 `v0.1.0-beta.7` を固定し、manifest schema と SDK 型定義を
+  `spec/w2in-0.1/` に保存。
+
+## 0.2.0 - 2026-12-14
+
+- WingRDPad-VN `V1.0.1-9-g968e1d9` と WingRDPad-FX `V1.0.1` を基に、
+  VN/FX を本家ソースから忠実に移植し直した。
+- VN: MainActivity の寸法、550 ms 長押し、バックログ、トラックパッド、
+  プリセット、本家 JSON、日英・明暗テーマ。
+- FX: Canvas の 20×24 グリッド、システム行、パレット、live snap、
+  3 エントリ割り当て、トラックパッド＋スクロール帯、backup/selected/shared JSON。
+- 本家画像との比較（VN 暗色: 近接率 95.5%、FX: 98.7%）。

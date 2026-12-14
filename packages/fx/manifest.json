@@ -1,0 +1,61 @@
+{
+  "specVersion": "0.1",
+  "id": "dev.w2in.fx",
+  "name": "W2IN FX Pad",
+  "version": "0.2.1",
+  "entry": "content/index.html",
+  "description": "Faithful Canvas port of WingRDPad-FX 1.0.1: 20x24 grid with 2 system rows, palette drag with live snap, move/delete editing, 3 entries per key, trackpad/scroll gestures with inertia, and FX backup/selected/shared JSON. Grid model reusable by W2IN Creator.",
+  "publisher": {
+    "id": "dev.w2in",
+    "name": "W2IN Reference"
+  },
+  "developer": {
+    "name": "W2IN Reference",
+    "url": "https://github.com/KAKURITU-P/W2In"
+  },
+  "permissions": {
+    "required": [
+      {
+        "id": "input.keyboard",
+        "reason": "Grid keys, modifiers, and macros."
+      },
+      {
+        "id": "input.pointer",
+        "reason": "Trackpad movement, mouse buttons, and drag editing."
+      },
+      {
+        "id": "input.scroll",
+        "reason": "Trackpad scroll mode, the scroll strip, and wheel entries."
+      },
+      {
+        "id": "storage.private",
+        "reason": "Save layouts and presets."
+      },
+      {
+        "id": "display.info",
+        "reason": "Follow host language and trackpad settings."
+      },
+      {
+        "id": "storage.document",
+        "reason": "Import and export FX JSON through the user's file picker."
+      },
+      {
+        "id": "feedback.haptic",
+        "reason": "Confirm key, trackpad, and editor actions."
+      },
+      {
+        "id": "clipboard.write",
+        "reason": "Copy exported FX JSON to the clipboard on user request."
+      }
+    ],
+    "optional": []
+  },
+  "protocol": {
+    "min": 1,
+    "max": 1
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "files": {}
+  }
+}

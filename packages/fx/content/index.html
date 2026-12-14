@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="color-scheme" content="light">
+  <title>WingRDPad FX</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/__w2in/sdk.js"></script>
+</head>
+<body>
+  <canvas id="pad"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="assign-dialog" class="dialog">
+    <h2 id="assign-title">Key assignment</h2>
+    <div id="assign-slots" class="assign-slots"></div>
+    <p id="assign-hint" class="dialog-hint"></p>
+    <div class="dialog-buttons">
+      <button id="assign-cancel" class="text-button" type="button">Cancel</button>
+      <button id="assign-ok" class="text-button accent" type="button">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="preset-dialog" class="dialog preset-dialog">
+    <h2 id="preset-dialog-title">Edit presets</h2>
+    <div class="preset-body">
+      <input id="layout-name" type="text" maxlength="64" autocomplete="off">
+      <button id="save-layout" class="block-button" type="button">Save current layout</button>
+      <button id="delete-layout" class="block-button" type="button">Delete selected</button>
+
+      <div id="json-section-title" class="section-title"></div>
+      <button id="json-backup-export" class="block-button" type="button"></button>
+      <button id="json-backup-import" class="block-button" type="button"></button>
+      <button id="json-share-import" class="block-button" type="button"></button>
+      <button id="json-share-export" class="block-button" type="button"></button>
+
+      <div id="layout-list-title" class="section-title"></div>
+      <div id="layout-list" class="layout-list"></div>
+    </div>
+    <div class="dialog-buttons">
+      <button id="preset-close" class="text-button" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="json-output-dialog" class="dialog">
+    <h2 id="json-output-title">Shared preset JSON</h2>
+    <pre id="json-output-text" class="json-output"></pre>
+    <div class="dialog-buttons">
+      <button id="json-output-copy" class="text-button" type="button">Copy</button>
+      <button id="json-output-save" class="text-button" type="button">Save file</button>
+      <button id="json-output-close" class="text-button accent" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <script src="fx-model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

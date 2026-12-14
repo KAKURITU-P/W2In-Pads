@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="color-scheme" content="light dark">
+  <title>WingRDPad VN</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/__w2in/sdk.js"></script>
+</head>
+<body>
+  <div id="root">
+    <div id="main-column">
+      <header id="status-bar">
+        <div id="connection-dot" class="connection-dot" role="img" aria-label="Connecting"></div>
+        <button id="btn-settings" class="key-button status-button" type="button">Settings</button>
+        <div id="btn-save" class="key-button status-button hold-button" role="button" tabindex="0">
+          <span class="hold-fill" aria-hidden="true"></span>
+          <span class="hold-label">Save</span>
+        </div>
+        <div id="btn-load" class="key-button status-button hold-button" role="button" tabindex="0">
+          <span class="hold-fill" aria-hidden="true"></span>
+          <span class="hold-label">Load</span>
+        </div>
+        <button id="btn-mouse" class="key-button status-button" type="button">Mouse</button>
+      </header>
+
+      <div id="preset-bar">
+        <button id="preset-button" class="key-button preset-button" type="button"></button>
+      </div>
+
+      <main id="content">
+        <section id="vn-mode" class="mode">
+          <div id="vn-left">
+            <button id="btn-esc" class="vn-action" type="button">
+              <span class="vn-label">ESC</span>
+            </button>
+            <button id="btn-auto" class="vn-action" type="button">
+              <span class="vn-label">Auto</span>
+              <span id="mapping-auto" class="vn-mapping"></span>
+            </button>
+            <button id="btn-backlog" class="vn-action" type="button">
+              <span class="vn-label">Backlog</span>
+              <span id="mapping-backlog" class="vn-mapping"></span>
+              <span id="backlog-hint" class="vn-hint"></span>
+            </button>
+          </div>
+          <button id="btn-forward" class="vn-action vn-forward" type="button">
+            <span class="vn-label">Forward</span>
+            <span id="mapping-forward" class="vn-mapping"></span>
+          </button>
+        </section>
+
+        <section id="mouse-mode" class="mode" hidden>
+          <div id="mouse-pad">
+            <div id="mouse-move">
+              <span id="mouse-guide">TRACKPAD</span>
+            </div>
+            <div id="mouse-strip">
+              <div id="mouse-left"></div>
+              <div id="mouse-right"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section id="settings-screen" hidden aria-label="Settings"></section>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="preset-picker-dialog" class="dialog">
+    <h2 id="preset-picker-title">Presets</h2>
+    <div id="preset-picker-list" class="preset-picker-list"></div>
+    <div class="dialog-buttons">
+      <button id="preset-picker-cancel" class="secondary-button" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="name-dialog" class="dialog">
+    <h2 id="name-dialog-title"></h2>
+    <input id="name-dialog-input" type="text" maxlength="64" autocomplete="off">
+    <div class="dialog-buttons">
+      <button id="name-dialog-cancel" class="secondary-button" type="button">Cancel</button>
+      <button id="name-dialog-ok" class="primary-button" type="button">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog">
+    <h2 id="confirm-dialog-title"></h2>
+    <p id="confirm-dialog-message"></p>
+    <div class="dialog-buttons">
+      <button id="confirm-dialog-cancel" class="secondary-button" type="button">Cancel</button>
+      <button id="confirm-dialog-ok" class="primary-button" type="button">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="export-dialog" class="dialog">
+    <h2 id="export-dialog-title">JSON Export</h2>
+    <div class="dialog-buttons column">
+      <button id="export-copy" class="primary-button" type="button">Copy all</button>
+      <button id="export-save" class="secondary-button" type="button">Save file</button>
+      <button id="export-cancel" class="secondary-button" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="license-dialog" class="dialog license-dialog">
+    <h2 id="license-dialog-title">License</h2>
+    <pre id="license-dialog-text" class="license-text"></pre>
+    <div class="dialog-buttons">
+      <button id="license-dialog-ok" class="primary-button" type="button">OK</button>
+    </div>
+  </dialog>
+
+  <script src="vn-model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
