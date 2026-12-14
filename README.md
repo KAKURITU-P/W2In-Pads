@@ -64,7 +64,7 @@ python verification/preview_server.py --port 8766
 ```
 
 ブラウザ操作テストはモック SDK 上で VN/FX の入力イベント列を検証する
-（直近 16 件成功、[`tests/results.json`](tests/results.json)）。
+（直近 19 件成功、[`tests/results.json`](tests/results.json)）。
 
 ## ディレクトリ
 

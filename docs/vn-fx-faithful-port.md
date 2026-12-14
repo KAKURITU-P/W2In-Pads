@@ -221,7 +221,7 @@ Pointer Events は指ごとに届くため、`requestAnimationFrame` で 1 回�
 | FX スクロール帯 20 px | `scroll dy=30` | `wheel dy=30` | 一致（自動確認） |
 
 確認方法: `tests/interaction.test.html` がモック SDK のイベント列を検査する。
-16 テストすべて成功（`tests/results.json`）。
+19 テストすべて成功（`tests/results.json`）。
 
 ## 17.6 外観比較
 

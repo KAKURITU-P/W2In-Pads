@@ -194,6 +194,30 @@
     frame.remove();
   });
 
+  test('VN backlog swipe sends wheel when flick mode is off', async function () {
+    localStorage.setItem('w2in.preview.vn.settings', JSON.stringify({
+      presets: { Wheel: { backlog: { entries: [{ sc: 0, ext: false, mouse: 'wheel_up' }] } } },
+      activePreset: 'Wheel'
+    }));
+    ['key_presets', 'active_preset', 'key_mappings'].forEach(function (key) {
+      localStorage.removeItem('w2in.preview.' + key);
+    });
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var backlog = doc.getElementById('btn-backlog');
+    clear(win);
+    point(win, backlog, 'pointerdown', 24, 40, 120);
+    point(win, backlog, 'pointermove', 24, 40, 80);
+    point(win, backlog, 'pointerup', 24, 40, 80);
+    equal(withoutHaptics(events(win)), [{ type: 'wheel', dx: 0, dy: 120 }],
+      'one 34 dp wheel notch for a 40 px swipe');
+    frame.remove();
+    ['vn.settings', 'key_presets', 'active_preset', 'key_mappings'].forEach(function (key) {
+      localStorage.removeItem('w2in.preview.' + key);
+    });
+  });
+
   test('VN preset picker and settings structure', async function () {
     var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
     var win = frame.contentWindow;
@@ -258,6 +282,45 @@
     equal(withoutHaptics(events(win)), [{ type: 'wheel', dx: 0, dy: -45 }],
       'natural scrolling reverses the wheel sign');
     frame.remove();
+  });
+
+  test('VN connection dot follows transport state', async function () {
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja&theme=light');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var dot = doc.getElementById('connection-dot');
+    var connected = dot.style.getPropertyValue('--dot-color').trim();
+    win.__W2IN_SET_TRANSPORT('disconnected');
+    await sleep(30);
+    var disconnected = dot.style.getPropertyValue('--dot-color').trim();
+    win.__W2IN_SET_TRANSPORT('connected');
+    await sleep(30);
+    var reconnected = dot.style.getPropertyValue('--dot-color').trim();
+    equal(connected, '#21825b', 'connected is green');
+    equal(disconnected, '#b23a3a', 'disconnected is red');
+    equal(reconnected, connected, 'reconnected returns to green');
+    frame.remove();
+  });
+
+  test('VN renames the localized default preset', async function () {
+    localStorage.setItem('w2in.preview.key_presets', JSON.stringify({
+      '既定': { save: { entries: [] } }
+    }));
+    localStorage.setItem('w2in.preview.active_preset', '既定');
+    localStorage.removeItem('w2in.preview.key_mappings');
+    localStorage.removeItem('w2in.preview.vn.settings');
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=en');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    await sleep(120);
+    equal(doc.getElementById('preset-button').textContent, 'Presets: Default ▾',
+      '既定 is renamed to Default in English');
+    equal(win.localStorage.getItem('w2in.preview.active_preset'), 'Default',
+      'renamed active preset is persisted');
+    frame.remove();
+    ['key_presets', 'active_preset', 'key_mappings'].forEach(function (key) {
+      localStorage.removeItem('w2in.preview.' + key);
+    });
   });
 
   // ---------- FX ----------
@@ -367,7 +430,8 @@
       return JSON.parse(raw).presets['既定'];
     }
     tap(win, canvas, 51, 17.5 * cw, ch);
-    var before = snapshot().length;
+    var beforeComps = snapshot();
+    var before = beforeComps.length;
     tap(win, canvas, 52, 13.5 * cw, ch);
     // palette item 2 (2x2 key) at y = ch + 36 + 2*(46+8) + 23
     point(win, canvas, 'pointerdown', 53, 280, ch + 36 + 2 * 54 + 23);
@@ -376,6 +440,8 @@
     var afterAdd = snapshot();
     assert(afterAdd.length === before + 1, 'palette drag adds a component');
     var added = afterAdd[afterAdd.length - 1];
+    var expected = win.W2IN_FX_MODEL.nearestFreePosition(beforeComps, 2, 2, 2, 11, -1);
+    equal({ x: added.x, y: added.y }, expected, 'palette drop snaps to the nearest free cell');
     point(win, canvas, 'pointerdown', 54, (added.x + 1.5) * cw, (added.y + 1.5) * ch);
     point(win, canvas, 'pointermove', 54, 13.5 * cw, ch);
     point(win, canvas, 'pointerup', 54, 13.5 * cw, ch);
@@ -426,6 +492,9 @@
     assert(text.indexOf('"name": "Second"') >= 0, 'shared JSON name');
     doc.getElementById('json-output-close').click();
     doc.getElementById('preset-close').click();
+    tap(win, canvas, 63, 5 * cw, ch);
+    var cycled = JSON.parse(win.localStorage.getItem('w2in.preview.fx.state'));
+    equal(cycled.activePreset, '既定', 'top bar cycles to the next preset');
     frame.remove();
   });
 
