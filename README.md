@@ -10,11 +10,15 @@ WingRDPad-VN / WingRDPad-FX の外観・操作体系・入力挙動を忠実に�
 
 | パッケージ | ID | バージョン | 状態 |
 | --- | --- | --- | --- |
-| VN | `dev.w2in.vn` | 0.2.1 | 未署名の検証用ビルド |
-| FX | `dev.w2in.fx` | 0.2.1 | 未署名の検証用ビルド |
+| VN | `dev.w2in.vn` | 0.2.2（未リリース） | 未署名の検証用ビルド |
+| FX | `dev.w2in.fx` | 0.2.2（未リリース） | 未署名の検証用ビルド |
 
 パッケージ ID は既存の公式 W2IN 版から変更していない。秘密鍵は含まず、
 署名済みリリースは鍵の保持者が作成する（[`SIGNING.md`](SIGNING.md)）。
+
+本家 Android アプリのアイコンを `assets/icon.png` として同梱している。
+Manifest の `icon` フィールドは W2IN 基盤側の仕様確定まで使用しない
+（[`docs/icon-migration.md`](docs/icon-migration.md)）。
 
 ## W2IN 参照バージョン（固定）
 

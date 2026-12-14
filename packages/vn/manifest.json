@@ -2,7 +2,7 @@
   "specVersion": "0.1",
   "id": "dev.w2in.vn",
   "name": "W2IN VN Pad",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "entry": "content/index.html",
   "description": "Faithful W2IN port of WingRDPad-VN 1.0.0: VN action pad with 550 ms save/load hold, backlog swipe/flick, full-area trackpad gestures, 5 actions x 3 slots, presets, and the original VN JSON format with migration from the earlier W2IN port.",
   "publisher": {
