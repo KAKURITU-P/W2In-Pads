@@ -1,3 +1,5 @@
 # Optional local test and capture tools.
 js2py==0.74
 Pillow==13.0.0
+# License screenshots through the Chrome DevTools Protocol.
+websocket-client==1.9.2

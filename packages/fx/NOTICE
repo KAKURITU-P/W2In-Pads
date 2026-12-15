@@ -1,0 +1,29 @@
+W2In-Pads FX
+Copyright 2026 W2IN Pads contributors
+
+This W2IN input package is a faithful port of WingRDPad-FX.
+WingRDPad-FX is Copyright 2026 かくりつ（確率P）(kakuritu) and is
+licensed under the Apache License, Version 2.0.
+
+The 20x24 grid model, system row, palette, editing model, trackpad
+gestures, preset and JSON formats, and the Japanese/English interface
+strings are derived from WingRDPad-FX. The package launcher icon is
+composed from WingRDPad-FX's adaptive-icon resources.
+
+This package uses the public W2IN 0.1 specification and the W2IN SDK
+provided by the Runtime. W2IN reference material is Copyright 2026 W2IN
+contributors and licensed under the Apache License, Version 2.0
+(https://github.com/KAKURITU-P/W2In).
+
+WingRDP, credited by the upstream application notices as a third-party
+component, is Copyright 2026 かくりつ（確率P） and licensed under the
+Apache License, Version 2.0 (https://github.com/KAKURITU-P/WingRDP).
+The WingRDP application and its third-party libraries are not bundled in
+this package; its public input protocol is referenced for compatibility.
+
+The W2IN Runtime and the upstream Android applications are not included
+in this package.
+
+Licensed under the Apache License, Version 2.0. See LICENSE for the full
+text and THIRD_PARTY_NOTICES.md for upstream repositories, commits and
+reuse details.

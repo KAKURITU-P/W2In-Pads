@@ -1,7 +1,7 @@
 {
-  "runAt": "2026-12-14",
-  "environment": "Chromium preview (393x451 iframes), mock /__w2in/sdk.js, W2IN v0.1.0-beta.7 pointer semantics",
-  "passed": 19,
+  "runAt": "2026-12-15",
+  "environment": "Chromium preview (393x451 iframes), mock /__w2in/sdk.js, W2IN v0.1.0-beta.9 reference (pointer semantics checked at beta.7, unchanged through beta.9)",
+  "passed": 21,
   "failed": 0,
   "lines": [
     "PASS VN layout uses MainActivity weights",
@@ -22,6 +22,8 @@
     "PASS VN JSON export, import and clipboard",
     "PASS FX backup export, import and invalid import",
     "PASS VN migrates the previous W2IN vn.settings storage",
-    "PASS FX migrates the previous W2IN fx.state storage"
+    "PASS FX migrates the previous W2IN fx.state storage",
+    "PASS VN license dialog: ja/en, full text, scroll and close without input",
+    "PASS FX license dialog: ja/en, full text, scroll and close without input"
   ]
 }

@@ -12,9 +12,9 @@
 | 参照 Runtime | `v0.1.0-beta.9` / `2b0fed6` | W2IN |
 | 最低対応 Runtime（実行） | `v0.1.0-beta.7` | W2In-Pads の検証範囲 |
 | 最低対応 Runtime（アイコン表示） | `v0.1.0-beta.8` | W2In-Pads の検証範囲 |
-| VN パッケージ | `0.2.3` | `packages/vn/manifest.json` |
-| FX パッケージ | `0.2.3` | `packages/fx/manifest.json` |
-| W2In-Pads Release | `0.2.3`（候補。未公開） | Git タグ / GitHub Release |
+| VN パッケージ | `1.0.0` | `packages/vn/manifest.json` |
+| FX パッケージ | `1.0.0` | `packages/fx/manifest.json` |
+| W2In-Pads Release | `1.0.0`（正式版） | Git タグ / GitHub Release |
 | 署名の信頼状態 | `dev.w2in.pads` で署名済み（0.2.3 から） | `SIGNING.md` |
 
 W2IN Box のバージョン（例 `v0.1.0-beta.8`）は Runtime のものであり、
@@ -39,7 +39,7 @@ W2In-Pads の Release バージョン（Git タグ）はリポジトリ全体の
 
 - 一度公開したバージョンの `.w2in` を同じバージョン番号で差し替えない。
 - 署名・内容・アイコンなどが変わったら必ず PATCH 以上を上げる。
-- v0.2.1 / v0.2.2 の Release 成果物は変更しない。
+- v0.2.1 / v0.2.2 / v0.2.3 の Release 成果物は変更しない。
 - 未署名から署名付きへの変更は信頼状態の変更なので、v0.2.2 の上書きではなく
   v0.2.3 とする。
 
@@ -47,7 +47,7 @@ W2In-Pads の Release バージョン（Git タグ）はリポジトリ全体の
 
 1. 変更内容に応じて VN/FX の manifest `version` を更新する。
 2. `CHANGELOG.md` に追記する。
-3. 未署名の開発ビルドと、署名付き Release 候補を再生成する
+3. 未署名の開発ビルドと、署名付き配布ビルドを再生成する
    （`SIGNING.md` のコマンド）。
 4. すべてのテストと W2IN 公式 `PackageReader` で検証する。
 5. 承認後に Git タグと Release を作成する。タグはパッケージを含むコミットを指す。

@@ -1,7 +1,12 @@
 # VN / FX 忠実移植（0.2.1）と検証記録
 
-> **0.2.3 の追記**: VN/FX を公式配布鍵 `dev.w2in.pads` で署名した（Release 候補、
-> 未公開）。詳細は [`../SIGNING.md`](../SIGNING.md) と
+> **1.0.0 の追記**: ライセンス表示を VN / FX で整理・統一し、`LICENSE`、
+> `NOTICE`、`THIRD_PARTY_NOTICES.md` を各パッケージに同梱した。帰属の分類は
+> [`attribution.md`](attribution.md)、リリース内容は
+> [`release-notes-v1.0.0.md`](release-notes-v1.0.0.md)。
+
+> **0.2.3 の追記**: VN/FX を公式配布鍵 `dev.w2in.pads` で署名した（Pre-release）。
+> 詳細は [`../SIGNING.md`](../SIGNING.md) と
 > [`versioning.md`](versioning.md)。
 
 > **0.2.2 の追記**: 本家アイコンを `assets/icon.png` として追加し、manifest の
@@ -27,7 +32,7 @@ W2IN 本体は外部の公開規格・実行環境として参照する。
 | --- | --- | --- |
 | 移植元 VN | `KAKURITU-P/WingRDPad-VN` | `V1.0.1-9-g968e1d9` / `968e1d93f86d9c2d5ed87f0c5b4ce89f8610caf6`（2026-12-08） |
 | 移植元 FX | `KAKURITU-P/WingRDPad-FX` | `V1.0.1` / `4bc5e1a3995fdd71cb464af57825a8e0a2b3323b`（2026-12-09） |
-| 実行環境参照 | `KAKURITU-P/W2In` | `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e` |
+| 実行環境参照 | `KAKURITU-P/W2In` | `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e`（当時の記録。`spec/w2in-0.1/` の現在の固定コピーは beta.9 / `2b0fed6`） |
 | 移植先（このリポジトリ） | `KAKURITU-P/W2In-Pads` | `0.2.1`（W2IN から独立） |
 | Display 参照 | WingRDP ワークスペース | `v1.4.2` / `f2656aa`（入力プロトコルと `SENSITIVITY = 2`） |
 
@@ -345,7 +350,8 @@ python verification/preview_server.py --port 8766
 ```
 
 ビルダーの出力は W2IN `v0.1.0-beta.7` の公式 `PackageReader` でも読み込みを
-確認済み（manifest ハッシュも一致）。W2IN 本体はこのリポジトリに含めず、
+確認済み（manifest ハッシュも一致）。その後 beta.8 / beta.9 でも検証した
+（[`../CHANGELOG.md`](../CHANGELOG.md)）。W2IN 本体はこのリポジトリに含めず、
 外部の公開規格・実行環境として参照する。
 
 ## 17.9 残存差異

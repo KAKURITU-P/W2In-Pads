@@ -1,6 +1,7 @@
 # 本家アプリアイコンの移植
 
-Status: 実装済み（未リリース）。W2IN beta.8 の仕様に合わせて manifest の `icon` を指定した。実機での表示確認は未完了。
+Status: 実装済み。W2IN beta.8 の仕様に合わせて manifest の `icon` を指定した。
+v0.2.2 で公開し、v1.0.0 でも継続している。実機での表示確認は未完了。
 
 ## 1. 参照元
 
@@ -81,8 +82,8 @@ python verification/icons/make_icons.py
   - PNG/JPEG の magic と、1〜1024 の範囲の寸法
 - ビルド時に `integrity.files` が再生成され、`assets/icon.png` の
   SHA-256 も含まれる（`tools/inspect_w2in.py` で確認）。
-- バージョンは未リリースの 0.2.3（署名付き Release 候補）。公開済み
-  v0.2.1 / v0.2.2 の Release 成果物は変更していない。
+- バージョンは v0.2.3 以降の署名付き配布物、現在は v1.0.0。公開済み
+  v0.2.1 / v0.2.2 / v0.2.3 の Release 成果物は変更していない。
 
 ## 6. 互換性
 
@@ -96,4 +97,4 @@ python verification/icons/make_icons.py
 - パッケージ ID（`dev.w2in.vn`, `dev.w2in.fx`）、publisher、
   ポインタ倍率（1.0）、署名方針は変更していない。
 - 物理端末でのアイコン表示と承認 UI は未検証。実機試験担当の確認を待つ。
-- Release は公開していない（0.2.3 は基盤側の実機確認・上書き更新仕様の確認待ち）。
+- v0.2.3 は Pre-release として公開済み。v1.0.0 は初の正式版。

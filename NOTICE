@@ -1,14 +1,27 @@
 W2In-Pads
 Copyright 2026 W2IN Pads contributors
 
-This product includes a faithful W2IN port of WingRDPad-VN and WingRDPad-FX,
-developed by kakuritu (確率P). The upstream applications are licensed under the
-Apache License, Version 2.0; their copyright notices remain with those projects.
+This product includes a faithful W2IN port of WingRDPad-VN and
+WingRDPad-FX, developed by kakuritu (かくりつ / 確率P).
+Copyright 2026 かくりつ（確率P）
+The upstream applications are licensed under the Apache License,
+Version 2.0; their copyright notices remain with those projects.
 
-It also references the public W2IN specification, schema and SDK type
-definitions (https://github.com/KAKURITU-P/W2In), Copyright 2026 W2IN
-contributors, licensed under the Apache License, Version 2.0.
+Portions of the source code, Japanese/English strings and the launcher
+icons are directly reused or adapted from those projects. The package
+icons are composed from the upstream adaptive-icon resources.
+
+It also references the public W2IN specification, manifest schema and
+SDK type definitions (https://github.com/KAKURITU-P/W2In),
+Copyright 2026 W2IN contributors, licensed under the Apache License,
+Version 2.0. WingRDP, credited by the upstream application notices as a
+third-party component, is Copyright 2026 かくりつ（確率P） and licensed
+under the Apache License, Version 2.0
+(https://github.com/KAKURITU-P/WingRDP); the WingRDP application and its
+libraries are not bundled. The W2IN Runtime and the upstream Android
+applications are not included in the distributed packages.
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-See THIRD_PARTY_NOTICES.md for the upstream repositories, commits and licenses.
+See THIRD_PARTY_NOTICES.md for the upstream repositories, commits,
+licenses and the file-by-file provenance.

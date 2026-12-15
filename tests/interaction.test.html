@@ -623,6 +623,76 @@
     localStorage.removeItem('w2in.preview.fx.state');
   });
 
+  // ---------- license dialogs ----------
+
+  test('VN license dialog: ja/en, full text, scroll and close without input', async function () {
+    for (var index = 0; index < 2; index++) {
+      var lang = index === 0 ? 'ja' : 'en';
+      var frame = await loadFrame('/packages/vn/content/index.html?lang=' + lang);
+      var win = frame.contentWindow;
+      var doc = frame.contentDocument;
+      doc.getElementById('btn-settings').click();
+      var label = lang === 'ja' ? 'ライセンス' : 'License';
+      var button = Array.prototype.filter.call(doc.querySelectorAll('.button-row .small-button'),
+        function (b) { return b.textContent === label; })[0];
+      assert(button, 'license button exists');
+      clear(win);
+      button.click();
+      var dialog = doc.getElementById('license-dialog');
+      assert(dialog.open, lang + ': license dialog opens');
+      var body = doc.getElementById('license-dialog-body');
+      var text = body.textContent;
+      assert(text.indexOf('Apache License') >= 0, lang + ': license full text');
+      assert(text.indexOf('WingRDPad-VN') >= 0, lang + ': upstream attribution');
+      assert(text.indexOf('dev.w2in.vn') >= 0, lang + ': package id');
+      assert(text.indexOf('1.0.0') >= 0, lang + ': package version');
+      assert(text.indexOf(lang === 'ja' ? '開発者' : 'Developer') >= 0, lang + ': localized label');
+      assert(text.indexOf(lang === 'ja' ? '第三者帰属表示' : 'Third-party notices') >= 0,
+        lang + ': localized section title');
+      body.scrollTop = body.scrollHeight;
+      assert(body.scrollTop > 0, lang + ': long text scrolls');
+      doc.getElementById('license-dialog-ok').click();
+      assert(!dialog.open, lang + ': license dialog closes');
+      equal(events(win), [], lang + ': license UI sends no RDP input');
+      frame.remove();
+    }
+  });
+
+  test('FX license dialog: ja/en, full text, scroll and close without input', async function () {
+    for (var index = 0; index < 2; index++) {
+      var lang = index === 0 ? 'ja' : 'en';
+      var frame = await loadFrame('/packages/fx/content/index.html?lang=' + lang);
+      var win = frame.contentWindow;
+      var doc = frame.contentDocument;
+      var canvas = doc.getElementById('pad');
+      var cw = 393 / 20, ch = 451 / 24;
+      tap(win, canvas, 81, 17.5 * cw, ch);
+      tap(win, canvas, 82, 10.5 * cw, ch);
+      var preset = doc.getElementById('preset-dialog');
+      assert(preset.open, lang + ': preset/settings dialog opens');
+      clear(win);
+      doc.getElementById('license-open').click();
+      var dialog = doc.getElementById('license-dialog');
+      assert(dialog.open, lang + ': license dialog opens');
+      var body = doc.getElementById('license-dialog-body');
+      var text = body.textContent;
+      assert(text.indexOf('Apache License') >= 0, lang + ': license full text');
+      assert(text.indexOf('WingRDPad-FX') >= 0, lang + ': upstream attribution');
+      assert(text.indexOf('dev.w2in.fx') >= 0, lang + ': package id');
+      assert(text.indexOf('1.0.0') >= 0, lang + ': package version');
+      assert(text.indexOf(lang === 'ja' ? '開発者' : 'Developer') >= 0, lang + ': localized label');
+      assert(text.indexOf(lang === 'ja' ? '第三者帰属表示' : 'Third-party notices') >= 0,
+        lang + ': localized section title');
+      body.scrollTop = body.scrollHeight;
+      assert(body.scrollTop > 0, lang + ': long text scrolls');
+      doc.getElementById('license-dialog-close').click();
+      assert(!dialog.open, lang + ': license dialog closes');
+      doc.getElementById('preset-close').click();
+      equal(events(win), [], lang + ': license UI sends no RDP input');
+      frame.remove();
+    }
+  });
+
   // ---------- run ----------
   (async function () {
     try {

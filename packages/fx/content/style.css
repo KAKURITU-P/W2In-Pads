@@ -167,6 +167,58 @@ select {
   -webkit-user-select: text;
 }
 
+/* ---------- license ---------- */
+
+.license-dialog { overflow: hidden; }
+.license-body {
+  max-height: 55vh;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.license-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.license-meta dt { color: #5a6b7a; }
+.license-meta dd {
+  margin: 0;
+  color: #0d141b;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.license-section { margin-top: 14px; }
+.license-section h3 {
+  margin: 0 0 4px;
+  color: #1f5c8b;
+  font-size: 14px;
+  font-weight: 700;
+}
+.license-summary {
+  margin: 0 0 6px;
+  color: #5a6b7a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.license-text {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #c6d4e1;
+  background: #edf2f7;
+  color: #1a2027;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* ---------- toast ---------- */
 
 #toast {
