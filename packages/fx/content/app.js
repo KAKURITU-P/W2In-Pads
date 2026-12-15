@@ -20,7 +20,8 @@
   /*
    * Factor applied to the upstream pad delta before pointer.move.
    *
-   * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2:
+   * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2
+   * (the pointer path is unchanged in beta.8 and beta.9):
    *   runtime-core Session.kt   pointer.move -> InputEvent.PointerMove(dx, dy)
    *   transport-legacy          -> {"t":"mouse","dx":dx,"dy":dy}  (unchanged)
    *   WingRDP Display           cursor += dx * SENSITIVITY (2)
@@ -51,6 +52,15 @@
       jsonSaveDone: 'JSONを保存しました', jsonImportDone: 'JSONを読み込みました',
       jsonInvalid: 'JSONの形式が不正です。現在の設定は変更されていません',
       jsonReadFailed: 'JSONファイルを読み込めませんでした', jsonWriteFailed: 'JSONファイルを保存できませんでした',
+      license: 'ライセンス', licenseTitle: 'ライセンス',
+      licensePackage: 'パッケージ', licensePackageId: 'パッケージ ID', licenseVersion: 'バージョン', licenseDeveloper: '開発者',
+      licenseLicense: 'ライセンス', licenseCopyright: '著作権', licenseRepository: 'リポジトリ',
+      licenseNoticeTitle: 'NOTICE', licenseThirdPartyTitle: '第三者帰属表示',
+      licenseFullTextTitle: 'Apache License 2.0 全文',
+      licenseNoticeSummary: '本パッケージの著作権と帰属表示です。',
+      licenseThirdPartySummary: '移植元、参照規格、直接再利用した素材の来歴です。',
+      licenseFullTextSummary: '正式なライセンス原文（英語）。',
+      licenseUnavailable: 'ライセンス情報を読み込めませんでした。',
       cancel: 'キャンセル', ok: 'OK', presetDefaultLabel: '既定',
       sysEnter: 'Enter', sysSpace: 'Space', sysEsc: 'Esc', sysTab: 'Tab', sysBackspace: 'Backspace',
       sysDelete: 'Delete', sysF1: 'F1', sysF2: 'F2', sysF3: 'F3', sysF4: 'F4', sysF5: 'F5',
@@ -77,6 +87,15 @@
       jsonSaveDone: 'JSON saved', jsonImportDone: 'JSON loaded',
       jsonInvalid: 'Invalid JSON format; current presets were not changed',
       jsonReadFailed: 'Could not read JSON file', jsonWriteFailed: 'Could not save JSON file',
+      license: 'License', licenseTitle: 'License',
+      licensePackage: 'Package', licensePackageId: 'Package ID', licenseVersion: 'Version', licenseDeveloper: 'Developer',
+      licenseLicense: 'License', licenseCopyright: 'Copyright', licenseRepository: 'Repository',
+      licenseNoticeTitle: 'NOTICE', licenseThirdPartyTitle: 'Third-party notices',
+      licenseFullTextTitle: 'Apache License 2.0 (full text)',
+      licenseNoticeSummary: 'Copyright and attribution for this package.',
+      licenseThirdPartySummary: 'Provenance of the ported sources, referenced specifications and directly reused material.',
+      licenseFullTextSummary: 'The official license text (English).',
+      licenseUnavailable: 'License information is unavailable.',
       cancel: 'Cancel', ok: 'OK', presetDefaultLabel: 'Default',
       sysEnter: 'Enter', sysSpace: 'Space', sysEsc: 'Esc', sysTab: 'Tab', sysBackspace: 'Backspace',
       sysDelete: 'Delete', sysF1: 'F1', sysF2: 'F2', sysF3: 'F3', sysF4: 'F4', sysF5: 'F5',
@@ -1468,6 +1487,8 @@
     document.getElementById('json-share-import').textContent = t('jsonShareImport');
     document.getElementById('json-share-export').textContent = t('jsonShareExport');
     document.getElementById('layout-list-title').textContent = t('layoutList');
+    document.getElementById('license-open').textContent = t('license');
+    document.getElementById('license-open').onclick = showLicenseDialog;
     document.getElementById('preset-close').textContent = t('close');
 
     document.getElementById('save-layout').onclick = function () {
@@ -1524,6 +1545,71 @@
     document.getElementById('json-output-copy').onclick = function () { copyText(json); };
     document.getElementById('json-output-save').onclick = function () { saveText(json, filename); };
     document.getElementById('json-output-close').onclick = function () { closeDialog(dialog); };
+    openDialog(dialog);
+  }
+
+  function appendLicenseMeta(body, info) {
+    var meta = document.createElement('dl');
+    meta.className = 'license-meta';
+    [
+      [t('licensePackage'), info.name],
+      [t('licensePackageId'), info.id],
+      [t('licenseVersion'), info.version],
+      [t('licenseDeveloper'), info.developer],
+      [t('licenseLicense'), info.license],
+      [t('licenseCopyright'), info.copyright],
+      [t('licenseRepository'), info.repository]
+    ].forEach(function (row) {
+      if (!row[1]) return;
+      var term = document.createElement('dt');
+      term.textContent = row[0];
+      var value = document.createElement('dd');
+      value.textContent = row[1];
+      meta.appendChild(term);
+      meta.appendChild(value);
+    });
+    body.appendChild(meta);
+  }
+
+  function appendLicenseSection(body, title, summary, text) {
+    var section = document.createElement('section');
+    section.className = 'license-section';
+    var heading = document.createElement('h3');
+    heading.textContent = title;
+    section.appendChild(heading);
+    if (summary) {
+      var note = document.createElement('p');
+      note.className = 'license-summary';
+      note.textContent = summary;
+      section.appendChild(note);
+    }
+    var pre = document.createElement('pre');
+    pre.className = 'license-text';
+    pre.textContent = text;
+    section.appendChild(pre);
+    body.appendChild(section);
+  }
+
+  function showLicenseDialog() {
+    var dialog = document.getElementById('license-dialog');
+    document.getElementById('license-dialog-title').textContent = t('licenseTitle');
+    document.getElementById('license-dialog-close').textContent = t('close');
+    var body = document.getElementById('license-dialog-body');
+    body.textContent = '';
+    var data = window.W2IN_LICENSE_DATA;
+    if (!data || !data.package || !data.documents) {
+      appendLicenseSection(body, t('licenseTitle'), '', t('licenseUnavailable'));
+    } else {
+      appendLicenseMeta(body, data.package);
+      appendLicenseSection(body, t('licenseNoticeTitle'), t('licenseNoticeSummary'),
+        data.documents.notice || '');
+      appendLicenseSection(body, t('licenseThirdPartyTitle'), t('licenseThirdPartySummary'),
+        data.documents.thirdParty || '');
+      appendLicenseSection(body, t('licenseFullTextTitle'), t('licenseFullTextSummary'),
+        data.documents.license || '');
+    }
+    body.scrollTop = 0;
+    document.getElementById('license-dialog-close').onclick = function () { closeDialog(dialog); };
     openDialog(dialog);
   }
 

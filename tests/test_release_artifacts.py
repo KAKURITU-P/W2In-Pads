@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the signed release candidates and the unsigned development builds."""
+"""Verify the signed release packages and the unsigned development builds."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ PINNED = ROOT / "signing" / "dev.w2in.pads.json"
 
 
 class ReleaseArtifactTest(unittest.TestCase):
-    def test_release_candidates_are_signed_with_the_pinned_key(self) -> None:
+    def test_release_packages_are_signed_with_the_pinned_key(self) -> None:
         pinned = json.loads(PINNED.read_text(encoding="utf-8"))
         for name in ("VN.w2in", "FX.w2in"):
             package = ROOT / "dist" / name

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build signed release candidates for both VN and FX.
+"""Build signed release packages for both VN and FX.
 
 Refuses to fall back to unsigned output. The private key is read from --key and
 is never printed. The derived public key fingerprint must match the pinned
@@ -32,7 +32,7 @@ def sha256_file(path: Path) -> str:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Build signed VN/FX release candidates")
+    parser = argparse.ArgumentParser(description="Build signed VN/FX release packages")
     parser.add_argument("--key", type=Path, required=True, help="Ed25519 private key (never printed)")
     parser.add_argument("--key-id", default=None, help="must match the pinned key ID")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")

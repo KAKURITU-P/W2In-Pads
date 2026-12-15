@@ -2,17 +2,17 @@
   "specVersion": "0.1",
   "id": "dev.w2in.fx",
   "name": "W2IN FX Pad",
-  "version": "0.2.3",
+  "version": "1.0.0",
   "entry": "content/index.html",
   "icon": "assets/icon.png",
   "description": "Faithful Canvas port of WingRDPad-FX 1.0.1: 20x24 grid with 2 system rows, palette drag with live snap, move/delete editing, 3 entries per key, trackpad/scroll gestures with inertia, and FX backup/selected/shared JSON. Grid model reusable by W2IN Creator.",
   "publisher": {
     "id": "dev.w2in",
-    "name": "W2IN Reference"
+    "name": "KAKURITU-P"
   },
   "developer": {
-    "name": "W2IN Reference",
-    "url": "https://github.com/KAKURITU-P/W2In"
+    "name": "KAKURITU-P",
+    "url": "https://github.com/KAKURITU-P/W2In-Pads"
   },
   "permissions": {
     "required": [

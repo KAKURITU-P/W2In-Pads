@@ -1,5 +1,5 @@
 /*
- * W2IN VN Pad - faithful port of WingRDPad-VN 1.0.0 (Apache License 2.0).
+ * W2IN VN Pad - faithful port of WingRDPad-VN V1.0.1-9-g968e1d9 (Apache License 2.0).
  * Layout, thresholds and state transitions are derived from:
  *   MainActivity.kt, SettingsScreen.kt, MousePadView.kt, BacklogButton.kt,
  *   HoldProgressButton.kt, VnActionButton.kt, ConnectionDot.kt, KeyCatalog.kt
@@ -31,7 +31,8 @@
   /*
    * Factor applied to the upstream pad delta before pointer.move.
    *
-   * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2:
+   * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2
+   * (the pointer path is unchanged in beta.8 and beta.9):
    *   runtime-core Session.kt   pointer.move -> InputEvent.PointerMove(dx, dy)
    *   transport-legacy          -> {"t":"mouse","dx":dx,"dy":dy}  (unchanged)
    *   WingRDP Display           cursor += dx * SENSITIVITY (2)
@@ -72,7 +73,14 @@
       importReadFailed: 'ファイル読み込み失敗: %s', exportSaved: 'JSONを保存しました',
       exportSaveFailed: 'ファイル保存失敗: %s', cancel: 'キャンセル', ok: 'OK',
       licenseTitle: 'ライセンス',
-      licenseNotice: 'WingRDPad VN\n\nCopyright 2026 かくりつ（確率P）\n\nApache License, Version 2.0 でライセンスされています。\nライセンスの全文は http://www.apache.org/licenses/LICENSE-2.0 にあります。\n\nサードパーティライセンス\nWingRDP（Apache License 2.0）\n\nこのW2IN移植版はWingRDPad-VNのUI・操作体系を忠実に再現することを目的としています。\nCopyright 2026 かくりつ（確率P）',
+      licensePackage: 'パッケージ', licensePackageId: 'パッケージ ID', licenseVersion: 'バージョン', licenseDeveloper: '開発者',
+      licenseLicense: 'ライセンス', licenseCopyright: '著作権', licenseRepository: 'リポジトリ',
+      licenseNoticeTitle: 'NOTICE', licenseThirdPartyTitle: '第三者帰属表示',
+      licenseFullTextTitle: 'Apache License 2.0 全文',
+      licenseNoticeSummary: '本パッケージの著作権と帰属表示です。',
+      licenseThirdPartySummary: '移植元、参照規格、直接再利用した素材の来歴です。',
+      licenseFullTextSummary: '正式なライセンス原文（英語）。',
+      licenseUnavailable: 'ライセンス情報を読み込めませんでした。',
       sysNone: 'なし（未設定）', sysEnter: 'Enter', sysSpace: 'Space', sysCtrl: 'Ctrl',
       sysShift: 'Shift', sysAlt: 'Alt', sysEsc: 'Esc', sysTab: 'Tab',
       sysBackspace: 'Backspace', sysDelete: 'Delete', sysUp: '上矢印', sysDown: '下矢印',
@@ -111,7 +119,14 @@
       importReadFailed: 'Failed to read file: %s', exportSaved: 'JSON saved',
       exportSaveFailed: 'Failed to save file: %s', cancel: 'Cancel', ok: 'OK',
       licenseTitle: 'License',
-      licenseNotice: 'WingRDPad VN\n\nCopyright 2026 kakuritu (Kakuritsu P)\n\nLicensed under the Apache License, Version 2.0.\nYou may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n\nThird-party licenses\nWingRDP (Apache License 2.0)\n\nThis W2IN port aims to faithfully reproduce the WingRDPad-VN UI and interaction model.\nCopyright 2026 kakuritu (Kakuritsu P)',
+      licensePackage: 'Package', licensePackageId: 'Package ID', licenseVersion: 'Version', licenseDeveloper: 'Developer',
+      licenseLicense: 'License', licenseCopyright: 'Copyright', licenseRepository: 'Repository',
+      licenseNoticeTitle: 'NOTICE', licenseThirdPartyTitle: 'Third-party notices',
+      licenseFullTextTitle: 'Apache License 2.0 (full text)',
+      licenseNoticeSummary: 'Copyright and attribution for this package.',
+      licenseThirdPartySummary: 'Provenance of the ported sources, referenced specifications and directly reused material.',
+      licenseFullTextSummary: 'The official license text (English).',
+      licenseUnavailable: 'License information is unavailable.',
       sysNone: 'None (not set)', sysEnter: 'Enter', sysSpace: 'Space', sysCtrl: 'Ctrl',
       sysShift: 'Shift', sysAlt: 'Alt', sysEsc: 'Esc', sysTab: 'Tab',
       sysBackspace: 'Backspace', sysDelete: 'Delete', sysUp: 'Up arrow', sysDown: 'Down arrow',
@@ -1524,11 +1539,67 @@
     openDialog(dialog);
   }
 
+  function appendLicenseMeta(body, info) {
+    var meta = document.createElement('dl');
+    meta.className = 'license-meta';
+    [
+      [t('licensePackage'), info.name],
+      [t('licensePackageId'), info.id],
+      [t('licenseVersion'), info.version],
+      [t('licenseDeveloper'), info.developer],
+      [t('licenseLicense'), info.license],
+      [t('licenseCopyright'), info.copyright],
+      [t('licenseRepository'), info.repository]
+    ].forEach(function (row) {
+      if (!row[1]) return;
+      var term = document.createElement('dt');
+      term.textContent = row[0];
+      var value = document.createElement('dd');
+      value.textContent = row[1];
+      meta.appendChild(term);
+      meta.appendChild(value);
+    });
+    body.appendChild(meta);
+  }
+
+  function appendLicenseSection(body, title, summary, text) {
+    var section = document.createElement('section');
+    section.className = 'license-section';
+    var heading = document.createElement('h3');
+    heading.textContent = title;
+    section.appendChild(heading);
+    if (summary) {
+      var note = document.createElement('p');
+      note.className = 'license-summary';
+      note.textContent = summary;
+      section.appendChild(note);
+    }
+    var pre = document.createElement('pre');
+    pre.className = 'license-text';
+    pre.textContent = text;
+    section.appendChild(pre);
+    body.appendChild(section);
+  }
+
   function showLicenseDialog() {
     var dialog = $('license-dialog');
     $('license-dialog-title').textContent = t('licenseTitle');
-    $('license-dialog-text').textContent = t('licenseNotice');
-    $('license-dialog-ok').textContent = t('ok');
+    $('license-dialog-ok').textContent = t('close');
+    var body = $('license-dialog-body');
+    body.textContent = '';
+    var data = window.W2IN_LICENSE_DATA;
+    if (!data || !data.package || !data.documents) {
+      appendLicenseSection(body, t('licenseTitle'), '', t('licenseUnavailable'));
+    } else {
+      appendLicenseMeta(body, data.package);
+      appendLicenseSection(body, t('licenseNoticeTitle'), t('licenseNoticeSummary'),
+        data.documents.notice || '');
+      appendLicenseSection(body, t('licenseThirdPartyTitle'), t('licenseThirdPartySummary'),
+        data.documents.thirdParty || '');
+      appendLicenseSection(body, t('licenseFullTextTitle'), t('licenseFullTextSummary'),
+        data.documents.license || '');
+    }
+    body.scrollTop = 0;
     openDialog(dialog);
   }
 

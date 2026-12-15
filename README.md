@@ -10,12 +10,17 @@ WingRDPad-VN / WingRDPad-FX の外観・操作体系・入力挙動を忠実に�
 
 | パッケージ | ID | バージョン | 状態 |
 | --- | --- | --- | --- |
-| VN | `dev.w2in.vn` | 0.2.3 | 署名付き Release 候補（未公開） |
-| FX | `dev.w2in.fx` | 0.2.3 | 署名付き Release 候補（未公開） |
+| VN | `dev.w2in.vn` | 1.0.0 | 署名付き正式版 |
+| FX | `dev.w2in.fx` | 1.0.0 | 署名付き正式版 |
 
-パッケージ ID は既存の公式 W2IN 版から変更していない。v0.2.3 から
+パッケージ ID は既存の公式 W2IN 版から変更していない。v0.2.3 以降は
 `dev.w2in.pads` で署名する。秘密鍵はリポジトリ外で管理し、含めていない
 （[`SIGNING.md`](SIGNING.md)）。未署名の開発用ビルドは `dist/dev/` に置く。
+
+各パッケージには `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md` を同梱する。
+VN / FX のライセンス画面（VN: 設定 → ライセンス、FX: 設定 → 編集 →
+ライセンス）から、パッケージ情報、帰属表示、Apache License 2.0 の全文を
+オフラインで閲覧できる。
 
 本家 Android アプリのアイコンを `assets/icon.png` として同梱し、manifest の
 `icon` に指定している。アイコン表示には W2IN Box **beta.8 以降**が必要で、
@@ -29,6 +34,10 @@ beta.7 でもパッケージ自体は実行できる（[`docs/icon-migration.md`
 - SDK: Runtime が `/__w2in/sdk.js` として配信するものを使用（同梱しない）
 - Schema / 型定義: [`spec/w2in-0.1/`](spec/w2in-0.1/) に参照時点の
   `manifest.schema.json` と `w2in-sdk.d.ts` を保存
+
+このほか、パッケージ形式は beta.8、ポインタ経路は beta.7 時点の実装で確認して
+いる（いずれも beta.9 で同一）。参照は資料ごとに記録し、単一の「最新版」に
+揃えていない。
 
 参照バージョンの詳細とライセンスは
 [`docs/provenance.md`](docs/provenance.md) を参照。
@@ -59,7 +68,7 @@ python tools/inspect_w2in.py dist/VN.w2in
 `tools/build_w2in.py` は W2IN 0.1 の公開パッケージ形式を独自実装したもので、
 Runtime Core を import しない。出力が W2IN `v0.1.0-beta.9` の公式
 `PackageReader` で読めること、署名が公式ツールとバイト単位で一致することは
-移管時に確認済み。
+移管時と v1.0.0 のリリース前に確認済み。
 
 ## テスト
 
@@ -79,19 +88,19 @@ python verification/preview_server.py --port 8766
 ```
 
 ブラウザ操作テストはモック SDK 上で VN/FX の入力イベント列を検証する
-（直近 19 件成功、[`tests/results.json`](tests/results.json)）。
+（直近 21 件成功、[`tests/results.json`](tests/results.json)）。
 
 ## ディレクトリ
 
 ```
-packages/vn, packages/fx   パッケージ本体（manifest + content）
+packages/vn, packages/fx   パッケージ本体（manifest + content + LICENSE/NOTICE）
 tools/                     ビルダー、インスペクタ、テストランナー
 tests/                     モデルテスト、ブラウザ操作テスト、ビルダーテスト
 verification/              プレビュー用モック SDK、画面キャプチャ、比較画像
-docs/                      移植・検証記録、来歴、ポインタ倍率、仕様確認事項
+docs/                      移植・検証記録、来歴、帰属、ポインタ倍率、仕様確認事項
 spec/w2in-0.1/             W2IN 参照スキーマと SDK 型定義（固定コミット）
 signing/                   署名方針、公開鍵、鍵メタデータ（秘密鍵なし）
-dist/                      署名付き Release 候補 .w2in と SHA256SUMS.txt
+dist/                      署名付き配布用 .w2in と SHA256SUMS.txt
 dist/dev/                  未署名の開発用 .w2in
 ```
 
@@ -103,7 +112,8 @@ dist/dev/                  未署名の開発用 .w2in
   [`docs/migration-unsigned-to-signed.md`](docs/migration-unsigned-to-signed.md)
 - W2IN 基盤への上書き更新要求:
   [`docs/change-request-w2in.md`](docs/change-request-w2in.md)
-- v0.2.3 は未公開。v0.2.1 / v0.2.2 の Release は変更しない。
+- v1.0.0 は初の正式版。v0.2.1 / v0.2.2 / v0.2.3 の Release は変更しない。
+  リリースノートは [`docs/release-notes-v1.0.0.md`](docs/release-notes-v1.0.0.md)。
 
 ## データ互換性
 
@@ -115,7 +125,7 @@ dist/dev/                  未署名の開発用 .w2in
 
 ## ポインタ移動量
 
-W2IN `v0.1.0-beta.7` / `beta.8` の LegacyTcpTransport は `pointer.move` の dx/dy を
+W2IN `v0.1.0-beta.7`〜`beta.9` の LegacyTcpTransport は `pointer.move` の dx/dy を
 変更せず `mouse` へ渡し、WingRDP Display が `SENSITIVITY = 2` を掛ける。
 本家パッドも独自に sensitivity を掛けた値を送るため、パッケージ側の倍率は
 **1.0** が正しい。`docs/04-protocol.md` の `dx*2` 記述とは矛盾しており、

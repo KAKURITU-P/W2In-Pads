@@ -1,6 +1,26 @@
 # Changelog
 
-## 0.2.3 - 未リリース
+## 1.0.0 - 2026-12-15（初の正式版）
+
+- VN / FX パッケージを `1.0.0` に更新。初の Stable Release。
+- VN のライセンス画面を整理し、FX に同等のライセンス画面を追加した。
+  パッケージ名・バージョン・開発者・本体ライセンス・著作権・移植元・
+  直接再利用した素材・NOTICE・Apache License 2.0 全文・原本リポジトリ参照を
+  日英で表示し、長文はダイアログ内でスクロールできる。
+- `LICENSE`（Apache-2.0 全文）、`NOTICE`、`THIRD_PARTY_NOTICES.md` を
+  VN / FX の各 `.w2in` に同梱。画面表示と同梱文書は
+  `tools/generate_license_data.py` で同じ原文から生成・照合する。
+- 帰属表示を整理し、W2IN の参照バージョンを資料ごとに記録した
+  （SDK 型定義・schema コピーは beta.9、パッケージ形式の確認は beta.8、
+  ポインタ経路の確認は beta.7）。[`docs/attribution.md`](docs/attribution.md)
+- manifest の publisher / developer 名を `KAKURITU-P` に整理した。
+  パッケージ ID（`dev.w2in.vn` / `dev.w2in.fx`）、署名者 ID
+  （`dev.w2in.pads`）、署名鍵、保存データ形式は変更していない。
+- 入力モデル、通信処理、VN / FX の操作体系・外観は変更していない。
+- W2IN の `specVersion` 0.1 と `protocolVersion` 1 は変更していない。
+- v0.2.1 / v0.2.2 / v0.2.3 の Release と成果物は変更しない。
+
+## 0.2.3 - Pre-release（公開済み）
 
 - 公式配布用 Ed25519 鍵 `dev.w2in.pads` を用意し、VN/FX を署名付きでビルド
   （公開鍵指紋は `SIGNING.md`）。

@@ -11,9 +11,11 @@ VN/FX の画面キャプチャ、本家画像との比較、ブラウザ確認�
 | `captures/compare/` | 本家との並置・差分画像と `metrics.json` |
 | `upstream/` | 本家 APK の既存キャプチャと UI XML（1080×1920） |
 | `icons/` | 本家アイコン資産、合成スクリプト、外観比較（`docs/icon-migration.md`） |
+| `official-reader/` | W2IN 公式 `PackageReader` で署名付きパッケージを読む JUnit ハーネス |
 | `preview/w2in-sdk-mock.js` | ブラウザ確認用の SDK モック |
 | `preview_server.py` | リポジトリを配信し `/__w2in/sdk.js` をモックに差し替えるサーバー |
 | `captures/capture-vn.html`, `capture-fx.html` | 各画面を固定 CSS 寸法の iframe で描画するハーネス |
+| `captures/capture_license.py` | CDP で VN / FX のライセンス画面を撮影（`websocket-client` と Chrome が必要） |
 | `captures/crop_capture.py` | ハーネスのフルページ画像から各パネルを切り出す |
 | `captures/compare_captures.py` | 本家画像との MAE・近接率・支配色と比較画像を生成 |
 

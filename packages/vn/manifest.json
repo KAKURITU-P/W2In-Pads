@@ -2,17 +2,17 @@
   "specVersion": "0.1",
   "id": "dev.w2in.vn",
   "name": "W2IN VN Pad",
-  "version": "0.2.3",
+  "version": "1.0.0",
   "entry": "content/index.html",
   "icon": "assets/icon.png",
-  "description": "Faithful W2IN port of WingRDPad-VN 1.0.0: VN action pad with 550 ms save/load hold, backlog swipe/flick, full-area trackpad gestures, 5 actions x 3 slots, presets, and the original VN JSON format with migration from the earlier W2IN port.",
+  "description": "Faithful W2IN port of WingRDPad-VN V1.0.1-9-g968e1d9: VN action pad with 550 ms save/load hold, backlog swipe/flick, full-area trackpad gestures, 5 actions x 3 slots, presets, and the original VN JSON format with migration from the earlier W2IN port.",
   "publisher": {
     "id": "dev.w2in",
-    "name": "W2IN Reference"
+    "name": "KAKURITU-P"
   },
   "developer": {
-    "name": "W2IN Reference",
-    "url": "https://github.com/KAKURITU-P/W2In"
+    "name": "KAKURITU-P",
+    "url": "https://github.com/KAKURITU-P/W2In-Pads"
   },
   "permissions": {
     "required": [
