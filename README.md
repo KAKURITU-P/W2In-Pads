@@ -10,8 +10,8 @@ WingRDPad-VN / WingRDPad-FX の外観・操作体系・入力挙動を忠実に�
 
 | パッケージ | ID | バージョン | 状態 |
 | --- | --- | --- | --- |
-| VN | `dev.w2in.vn` | 1.0.0 | 署名付き正式版 |
-| FX | `dev.w2in.fx` | 1.0.0 | 署名付き正式版 |
+| VN | `dev.w2in.vn` | 1.0.1 | 署名付き正式版 |
+| FX | `dev.w2in.fx` | 1.0.1 | 署名付き正式版 |
 
 パッケージ ID は既存の公式 W2IN 版から変更していない。v0.2.3 以降は
 `dev.w2in.pads` で署名する。秘密鍵はリポジトリ外で管理し、含めていない
@@ -29,14 +29,14 @@ beta.7 でもパッケージ自体は実行できる（[`docs/icon-migration.md`
 ## W2IN 参照バージョン（固定）
 
 - リポジトリ: <https://github.com/KAKURITU-P/W2In>
-- タグ / コミット: `v0.1.0-beta.9` / `2b0fed6`
-- 仕様: W2IN 0.1（`protocolVersion` 1）
+- タグ / コミット: `spec-v1.0` / `e1abd50`（W2IN 1.0。パッケージ形式は 0.1、プロトコルは 1）
+- 仕様: W2IN 1.0 / `specVersion` 0.1 / `protocolVersion` 1
 - SDK: Runtime が `/__w2in/sdk.js` として配信するものを使用（同梱しない）
 - Schema / 型定義: [`spec/w2in-0.1/`](spec/w2in-0.1/) に参照時点の
   `manifest.schema.json` と `w2in-sdk.d.ts` を保存
 
 このほか、パッケージ形式は beta.8、ポインタ経路は beta.7 時点の実装で確認して
-いる（いずれも beta.9 で同一）。参照は資料ごとに記録し、単一の「最新版」に
+いる（いずれも後続で同一）。参照は資料ごとに記録し、単一の「最新版」に
 揃えていない。
 
 参照バージョンの詳細とライセンスは
@@ -66,9 +66,9 @@ python tools/inspect_w2in.py dist/VN.w2in
 `publisher.sig` を追加する。
 
 `tools/build_w2in.py` は W2IN 0.1 の公開パッケージ形式を独自実装したもので、
-Runtime Core を import しない。出力が W2IN `v0.1.0-beta.9` の公式
-`PackageReader` で読めること、署名が公式ツールとバイト単位で一致することは
-移管時と v1.0.0 のリリース前に確認済み。
+Runtime Core を import しない。出力が W2IN 1.0（`spec-v1.0` / `e1abd50`）の
+公式 `PackageReader` で読めること、署名が公式ツールとバイト単位で一致することは
+移管時、v1.0.0 と v1.0.1 のリリース前に確認済み。
 
 ## テスト
 
@@ -88,7 +88,7 @@ python verification/preview_server.py --port 8766
 ```
 
 ブラウザ操作テストはモック SDK 上で VN/FX の入力イベント列を検証する
-（直近 21 件成功、[`tests/results.json`](tests/results.json)）。
+（直近 34 件成功、[`tests/results.json`](tests/results.json)）。
 
 ## ディレクトリ
 
@@ -112,8 +112,9 @@ dist/dev/                  未署名の開発用 .w2in
   [`docs/migration-unsigned-to-signed.md`](docs/migration-unsigned-to-signed.md)
 - W2IN 基盤への上書き更新要求:
   [`docs/change-request-w2in.md`](docs/change-request-w2in.md)
-- v1.0.0 は初の正式版。v0.2.1 / v0.2.2 / v0.2.3 の Release は変更しない。
-  リリースノートは [`docs/release-notes-v1.0.0.md`](docs/release-notes-v1.0.0.md)。
+- v1.0.1 は v1.0.0 の保守リリース。v0.2.1 / v0.2.2 / v0.2.3 / v1.0.0 の Release は変更しない。
+  リリースノートは [`docs/release-notes-v1.0.1.md`](docs/release-notes-v1.0.1.md)、
+  v1.0.0 は [`docs/release-notes-v1.0.0.md`](docs/release-notes-v1.0.0.md)。
 
 ## データ互換性
 

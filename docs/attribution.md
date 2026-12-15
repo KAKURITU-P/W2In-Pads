@@ -54,7 +54,7 @@ WingRDPad-VN / WingRDPad-FX（Apache-2.0、Copyright 2026 かくりつ（確率P
 ## 5. W2IN の公開規格・SDK を利用している部分
 
 - `spec/w2in-0.1/manifest.schema.json` と `w2in-sdk.d.ts` は
-  W2IN `v0.1.0-beta.9` / `2b0fed6` の参照コピー。リポジトリ内のみで、
+  W2IN 1.0（`spec-v1.0` / `e1abd50`）の参照コピー。リポジトリ内のみで、
   パッケージには含めない。
 - `packages/*/manifest.json` は W2IN 0.1 の公開 manifest 形式。
 - `tools/build_w2in.py` は公開パッケージ形式の独立実装（W2IN のコードを

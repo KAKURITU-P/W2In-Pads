@@ -2,8 +2,8 @@
 """Build a deterministic W2IN 0.1 package, optionally signed.
 
 This is an independent implementation of the public package format pinned to
-W2IN v0.1.0-beta.8 (docs/05-package-format.md; the format documents, schema
-and SDK are unchanged in beta.9). It does not import Runtime Core.
+W2IN v0.1.0-beta.8 (docs/05-package-format.md; W2IN 1.0 keeps the package
+format at 0.1). It does not import Runtime Core.
 
 Usage:
     python tools/build_w2in.py packages/vn dist/dev/VN.w2in

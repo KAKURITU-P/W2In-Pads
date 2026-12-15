@@ -32,7 +32,7 @@ W2IN 本体は外部の公開規格・実行環境として参照する。
 | --- | --- | --- |
 | 移植元 VN | `KAKURITU-P/WingRDPad-VN` | `V1.0.1-9-g968e1d9` / `968e1d93f86d9c2d5ed87f0c5b4ce89f8610caf6`（2026-12-08） |
 | 移植元 FX | `KAKURITU-P/WingRDPad-FX` | `V1.0.1` / `4bc5e1a3995fdd71cb464af57825a8e0a2b3323b`（2026-12-09） |
-| 実行環境参照 | `KAKURITU-P/W2In` | `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e`（当時の記録。`spec/w2in-0.1/` の現在の固定コピーは beta.9 / `2b0fed6`） |
+| 実行環境参照 | `KAKURITU-P/W2In` | `v0.1.0-beta.7` / `f933ebd39fa0cfd1e06c7cb9bc565d59e8136a6e`（当時の記録。`spec/w2in-0.1/` の現在の固定コピーは W2IN 1.0 / `spec-v1.0` / `e1abd50`） |
 | 移植先（このリポジトリ） | `KAKURITU-P/W2In-Pads` | `0.2.1`（W2IN から独立） |
 | Display 参照 | WingRDP ワークスペース | `v1.4.2` / `f2656aa`（入力プロトコルと `SENSITIVITY = 2`） |
 

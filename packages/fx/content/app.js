@@ -21,7 +21,7 @@
    * Factor applied to the upstream pad delta before pointer.move.
    *
    * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2
-   * (the pointer path is unchanged in beta.8 and beta.9):
+   * (the pointer path is unchanged through W2IN 1.0):
    *   runtime-core Session.kt   pointer.move -> InputEvent.PointerMove(dx, dy)
    *   transport-legacy          -> {"t":"mouse","dx":dx,"dy":dy}  (unchanged)
    *   WingRDP Display           cursor += dx * SENSITIVITY (2)
@@ -52,6 +52,7 @@
       jsonSaveDone: 'JSONを保存しました', jsonImportDone: 'JSONを読み込みました',
       jsonInvalid: 'JSONの形式が不正です。現在の設定は変更されていません',
       jsonReadFailed: 'JSONファイルを読み込めませんでした', jsonWriteFailed: 'JSONファイルを保存できませんでした',
+      storageLoadFailed: '保存データを読み込めませんでした', storageSaveFailed: '設定を保存できませんでした',
       license: 'ライセンス', licenseTitle: 'ライセンス',
       licensePackage: 'パッケージ', licensePackageId: 'パッケージ ID', licenseVersion: 'バージョン', licenseDeveloper: '開発者',
       licenseLicense: 'ライセンス', licenseCopyright: '著作権', licenseRepository: 'リポジトリ',
@@ -87,6 +88,7 @@
       jsonSaveDone: 'JSON saved', jsonImportDone: 'JSON loaded',
       jsonInvalid: 'Invalid JSON format; current presets were not changed',
       jsonReadFailed: 'Could not read JSON file', jsonWriteFailed: 'Could not save JSON file',
+      storageLoadFailed: 'Could not read saved data', storageSaveFailed: 'Could not save settings',
       license: 'License', licenseTitle: 'License',
       licensePackage: 'Package', licensePackageId: 'Package ID', licenseVersion: 'Version', licenseDeveloper: 'Developer',
       licenseLicense: 'License', licenseCopyright: 'Copyright', licenseRepository: 'Repository',
@@ -162,12 +164,17 @@
 
   function storageGet(key) {
     if (W && W.storage) return W.storage.get(key);
-    try { return Promise.resolve(window.localStorage.getItem(key)); } catch (e) { return Promise.resolve(null); }
+    try { return Promise.resolve(window.localStorage.getItem(key)); }
+    catch (e) { return Promise.reject(e); }
   }
   function storageSet(key, value) {
-    if (W && W.storage) return W.storage.set(key, value);
-    try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
-    return Promise.resolve(true);
+    if (W && W.storage) {
+      return W.storage.set(key, value).then(function (ack) {
+        return !(ack && ack.ok === false);
+      }, function () { return false; });
+    }
+    try { window.localStorage.setItem(key, value); return Promise.resolve(true); }
+    catch (e) { return Promise.resolve(false); }
   }
 
   // ---------- app state ----------
@@ -199,8 +206,14 @@
     M.orderOf(state).forEach(function (name) {
       presets[name] = state.presets[name];
     });
-    storageSet('fx.state', JSON.stringify({ presets: presets, activePreset: state.activePreset }))
-      .catch(function () { /* storage errors do not stop the pad */ });
+    return storageSet('fx.state', JSON.stringify({ presets: presets, activePreset: state.activePreset }))
+      .then(function (ok) {
+        if (ok === false) toast(t('storageSaveFailed'));
+        return ok;
+      }, function () {
+        toast(t('storageSaveFailed'));
+        return false;
+      });
   }
 
   function parsePortableState(raw) {
@@ -228,16 +241,34 @@
     return { presets: presets, presetOrder: order, activePreset: presets[requested] ? requested : order[0] };
   }
 
+  function adoptState(next) {
+    state = next;
+    if (!state.presets[state.activePreset]) state.activePreset = M.orderOf(state)[0];
+    components = state.presets[state.activePreset] || [];
+    refreshCompLabels(components);
+  }
+
   function loadState() {
     return storageGet('fx.state').then(function (raw) {
-      if (raw) {
-        try { state = parsePortableState(JSON.parse(raw)); } catch (e) { state = null; }
+      if (!raw) {
+        // No saved data: start from the defaults and store them.
+        adoptState(M.defaultState(t('presetDefaultLabel')));
+        persist();
+        return;
       }
-      if (!state) state = M.defaultState(t('presetDefaultLabel'));
-      if (!state.presets[state.activePreset]) state.activePreset = M.orderOf(state)[0];
-      components = state.presets[state.activePreset] || [];
-      refreshCompLabels(components);
-      persist();
+      var parsed = null;
+      try { parsed = parsePortableState(JSON.parse(raw)); } catch (e) { parsed = null; }
+      if (!parsed) {
+        // Saved data exists but cannot be read. Keep it untouched.
+        adoptState(M.defaultState(t('presetDefaultLabel')));
+        toast(t('storageLoadFailed'));
+        return;
+      }
+      adoptState(parsed);
+    }, function () {
+      // A failed read must not overwrite the saved data with defaults.
+      adoptState(M.defaultState(t('presetDefaultLabel')));
+      toast(t('storageLoadFailed'));
     });
   }
 
@@ -1055,8 +1086,9 @@
 
   function onPointerUp(event) {
     flushPendingMove();
+    if (!pointers[event.pointerId]) return;
     var p = localPoint(event);
-    if (pointers[event.pointerId]) pointers[event.pointerId] = p;
+    pointers[event.pointerId] = p;
     if (activeIds.length === 1) {
       handleUp(event, p.x, p.y, false);
     } else if (!settingsMode && tpGesture !== TpGesture.NONE) {
@@ -1066,9 +1098,25 @@
     activeIds = activeIds.filter(function (id) { return id !== event.pointerId; });
   }
 
-  function onPointerCancel(event) {
-    flushPendingMove();
-    if (tpGesture !== TpGesture.NONE) finishTrackpad(true);
+  function hasActiveInteraction() {
+    return activeIds.length > 0 || !!dragComp || !!addDef || paletteDeciding ||
+      paletteScrollDrag || !!pressedComp || tpGesture !== TpGesture.NONE || flinging;
+  }
+
+  function cancelInteraction(releaseInput) {
+    if (moveFrame) {
+      window.cancelAnimationFrame(moveFrame);
+      moveFrame = 0;
+    }
+    pendingMovePointer = null;
+    stopScrollFling();
+    window.clearTimeout(tpLongPressTimer);
+    if (releaseInput) {
+      finishTrackpad(true);
+    } else {
+      // The Runtime already released held input: only clear the local state.
+      resetTpState();
+    }
     if (dragComp) {
       dragComp.x = dragOrigX;
       dragComp.y = dragOrigY;
@@ -1082,6 +1130,10 @@
     pointers = {};
     activeIds = [];
     draw();
+  }
+
+  function onPointerCancel() {
+    cancelInteraction(true);
   }
 
   // ---------- main touch handling ----------
@@ -1300,15 +1352,8 @@
 
   function toggleSettingsMode() {
     settingsMode = !settingsMode;
-    if (!settingsMode) {
-      paletteOpen = false;
-      dragComp = null;
-      addDef = null;
-      paletteDeciding = false;
-      paletteCandidate = null;
-      stopScrollFling();
-      resetTpState();
-    }
+    cancelInteraction(true);
+    if (!settingsMode) paletteOpen = false;
     draw();
   }
 
@@ -1329,6 +1374,9 @@
   // ---------- resize ----------
 
   function resize() {
+    // A viewport change invalidates the old coordinate system. Cancel any
+    // in-progress interaction instead of computing deltas across two scales.
+    if (hasActiveInteraction()) cancelInteraction(true);
     width = window.innerWidth;
     height = window.innerHeight;
     dpr = window.devicePixelRatio || 1;
@@ -1738,8 +1786,23 @@
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
+    canvas.addEventListener('lostpointercapture', function (event) {
+      if (!pointers[event.pointerId]) return;
+      cancelInteraction(true);
+    });
     window.addEventListener('resize', resize);
-    window.addEventListener('orientationchange', function () { window.setTimeout(resize, 50); });
+    window.addEventListener('orientationchange', function () {
+      cancelInteraction(true);
+      window.setTimeout(resize, 50);
+    });
+    window.addEventListener('blur', function () { cancelInteraction(false); });
+    window.addEventListener('pagehide', function () { cancelInteraction(true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        cancelInteraction(true);
+        if (W && W.releaseAll) W.releaseAll();
+      }
+    });
 
     if (W && W.on) {
       W.on('ready', applySession);
@@ -1748,7 +1811,15 @@
       W.on('transport', function (event) {
         connectionState = event && event.state === 'connected' ? 1
           : event && event.state === 'disconnected' ? 2 : 0;
+        if (connectionState === 2) cancelInteraction(false);
         draw();
+      });
+      W.on('permissions', function (event) {
+        if (event && event.revoked && event.revoked.length) cancelInteraction(false);
+      });
+      W.on('released', function () {
+        // The Runtime already released held input; do not send it again.
+        cancelInteraction(false);
       });
       W.on('viewport', resize);
       if (W.session) applySession(W.session);
@@ -1766,7 +1837,10 @@
     toastNode = document.getElementById('toast');
     setupEvents();
     resize();
-    loadState().then(function () {
+    loadState().catch(function () {
+      adoptState(M.defaultState(t('presetDefaultLabel')));
+      toast(t('storageLoadFailed'));
+    }).then(function () {
       draw();
       if (W && W.whenReady) W.whenReady().then(applySession);
     });

@@ -11,6 +11,8 @@
   var held = {};
   var storagePrefix = 'w2in.preview.';
   var params = new URLSearchParams(global.location.search);
+  var storageReadFail = params.get('storageRead') === 'fail';
+  var storageWriteFail = params.get('storageWrite') === 'fail';
 
   function numberParam(name, fallback) {
     var raw = params.get(name);
@@ -200,10 +202,12 @@
     disconnect: function () { return ack({ type: 'session.disconnect' }); },
     storage: {
       get: function (key) {
+        if (storageReadFail) return Promise.reject(new Error('storage read failed'));
         try { return Promise.resolve(global.localStorage.getItem(storagePrefix + key)); }
         catch (e) { return Promise.reject(e); }
       },
       set: function (key, value) {
+        if (storageWriteFail) return Promise.reject(new Error('storage write failed'));
         try { global.localStorage.setItem(storagePrefix + key, String(value)); return Promise.resolve(true); }
         catch (e) { return Promise.reject(e); }
       }
@@ -307,4 +311,8 @@
     emit('config', display);
   };
   global.__W2IN_EMIT = emit;
+  global.__W2IN_SET_STORAGE_FAILURE = function (read, write) {
+    storageReadFail = !!read;
+    storageWriteFail = !!write;
+  };
 })(window);

@@ -32,7 +32,7 @@
    * Factor applied to the upstream pad delta before pointer.move.
    *
    * Checked against W2IN v0.1.0-beta.7 and WingRDP Display 1.4.2
-   * (the pointer path is unchanged in beta.8 and beta.9):
+   * (the pointer path is unchanged through W2IN 1.0):
    *   runtime-core Session.kt   pointer.move -> InputEvent.PointerMove(dx, dy)
    *   transport-legacy          -> {"t":"mouse","dx":dx,"dy":dy}  (unchanged)
    *   WingRDP Display           cursor += dx * SENSITIVITY (2)
@@ -72,6 +72,7 @@
       importLoaded: 'JSONを読み込みました', importInvalid: 'JSONの形式が不正です',
       importReadFailed: 'ファイル読み込み失敗: %s', exportSaved: 'JSONを保存しました',
       exportSaveFailed: 'ファイル保存失敗: %s', cancel: 'キャンセル', ok: 'OK',
+      storageSaveFailed: '設定を保存できませんでした', storageLoadFailed: '保存データを読み込めませんでした',
       licenseTitle: 'ライセンス',
       licensePackage: 'パッケージ', licensePackageId: 'パッケージ ID', licenseVersion: 'バージョン', licenseDeveloper: '開発者',
       licenseLicense: 'ライセンス', licenseCopyright: '著作権', licenseRepository: 'リポジトリ',
@@ -118,6 +119,7 @@
       importLoaded: 'JSON loaded', importInvalid: 'Invalid JSON format',
       importReadFailed: 'Failed to read file: %s', exportSaved: 'JSON saved',
       exportSaveFailed: 'Failed to save file: %s', cancel: 'Cancel', ok: 'OK',
+      storageSaveFailed: 'Could not save settings', storageLoadFailed: 'Could not read saved data',
       licenseTitle: 'License',
       licensePackage: 'Package', licensePackageId: 'Package ID', licenseVersion: 'Version', licenseDeveloper: 'Developer',
       licenseLicense: 'License', licenseCopyright: 'Copyright', licenseRepository: 'Repository',
@@ -152,6 +154,15 @@
   var slotViews = {};
   var settingsBuilt = false;
   var dialogCallback = null;
+  var inputCancellers = [];
+
+  function registerInputCanceller(fn) { inputCancellers.push(fn); }
+
+  function cancelAllInput(releaseInput) {
+    for (var i = 0; i < inputCancellers.length; i++) {
+      try { inputCancellers[i](releaseInput); } catch (e) { /* keep cancelling */ }
+    }
+  }
 
   function $(id) { return document.getElementById(id); }
   function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
@@ -201,17 +212,18 @@
   function keyTap(code) { if (W && W.key) ackOk(W.key.tap(code), true); }
 
   function storageGet(key) {
-    if (W && W.storage) {
-      return W.storage.get(key).catch(function () { return null; });
-    }
-    try { return Promise.resolve(window.localStorage.getItem(key)); } catch (e) { return Promise.resolve(null); }
+    if (W && W.storage) return W.storage.get(key);
+    try { return Promise.resolve(window.localStorage.getItem(key)); }
+    catch (e) { return Promise.reject(e); }
   }
   function storageSet(key, value) {
     if (W && W.storage) {
-      return W.storage.set(key, value).catch(function () { return false; });
+      return W.storage.set(key, value).then(function (ack) {
+        return !(ack && ack.ok === false);
+      }, function () { return false; });
     }
-    try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
-    return Promise.resolve(true);
+    try { window.localStorage.setItem(key, value); return Promise.resolve(true); }
+    catch (e) { return Promise.resolve(false); }
   }
 
   // ---------- language and theme ----------
@@ -257,15 +269,22 @@
 
   var saveChain = Promise.resolve();
   function enqueueSave(fn) {
-    saveChain = saveChain.then(fn, fn);
+    saveChain = saveChain.then(fn, fn).then(function (ok) {
+      if (ok === false) toast(t('storageSaveFailed'), true);
+      return ok;
+    }, function () {
+      toast(t('storageSaveFailed'), true);
+    });
   }
 
   function persistPresets() {
     var payload = JSON.stringify(presetsToObject());
     var active = state.activePreset;
     enqueueSave(function () {
-      return storageSet('key_presets', payload).then(function () {
-        return storageSet('active_preset', active);
+      return storageSet('key_presets', payload).then(function (ok) {
+        return storageSet('active_preset', active).then(function (activeOk) {
+          return ok && activeOk;
+        });
       });
     });
   }
@@ -325,22 +344,29 @@
   }
 
   function loadState() {
-    return Promise.all([
-      storageGet('key_presets'),
-      storageGet('active_preset'),
-      storageGet('key_mappings'),
-      storageGet('vn.settings')
-    ]).then(function (values) {
-      var rawPresets = values[0];
-      var rawActive = values[1];
-      var rawMappings = values[2];
-      var legacy = values[3];
+    var keys = ['key_presets', 'active_preset', 'key_mappings', 'vn.settings'];
+    return Promise.all(keys.map(function (key) {
+      return storageGet(key).then(function (value) {
+        return { ok: true, value: value };
+      }, function () {
+        return { ok: false, value: null };
+      });
+    })).then(function (results) {
+      var loadFailed = results.some(function (result) { return !result.ok; });
+      var rawPresets = results[0].value;
+      var rawActive = results[1].value;
+      var rawMappings = results[2].value;
+      var legacy = results[3].value;
       var loaded = { presets: {}, order: [] };
 
       if (rawPresets) {
         try {
           loaded = sanitizePresetsObject(JSON.parse(rawPresets));
-        } catch (e) { loaded = { presets: {}, order: [] }; }
+        } catch (e) {
+          // The stored document exists but is unreadable: keep it untouched.
+          loadFailed = true;
+          loaded = { presets: {}, order: [] };
+        }
       }
       if (!loaded.order.length && legacy) {
         // Existing W2IN VN package storage: { presets, activePreset }.
@@ -348,7 +374,7 @@
           var parsedLegacy = JSON.parse(legacy);
           loaded = sanitizePresetsObject(parsedLegacy.presets || {});
           if (!rawActive && parsedLegacy.activePreset) rawActive = parsedLegacy.activePreset;
-        } catch (e) { /* ignore */ }
+        } catch (e) { /* optional legacy data: ignore */ }
       }
 
       state.presets = loaded.presets;
@@ -363,7 +389,12 @@
         } catch (e) { /* keep preset value */ }
       }
       mapping = M.cloneMappings(state.presets[state.activePreset]);
-      persistAll();
+      if (loadFailed) {
+        // Never overwrite existing saved data after a failed read.
+        toast(t('storageLoadFailed'), true);
+      } else {
+        persistAll();
+      }
     });
   }
 
@@ -535,6 +566,7 @@
     var startedAt = 0;
     var holding = false;
     var fired = false;
+    var activePointerId = null;
     var startColor = '#21825b';
     var endColor = '#2fa36f';
 
@@ -545,11 +577,12 @@
     }
 
     function frame(now) {
+      if (!holding) return;
       var value = Math.min(1, (now - startedAt) / HOLD_MS);
       progress(value);
       if (value < 1) {
         raf = window.requestAnimationFrame(frame);
-      } else if (holding && !fired) {
+      } else if (!fired) {
         fired = true;
         haptic('confirm');
         sendKeySequence(action);
@@ -559,6 +592,7 @@
     function down(event) {
       if (holding) return;
       event.preventDefault();
+      activePointerId = event.pointerId;
       if (button.setPointerCapture && event.pointerId != null) {
         try { button.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
       }
@@ -573,14 +607,23 @@
       raf = window.requestAnimationFrame(frame);
     }
 
-    function up() {
-      if (!holding) return;
-      holding = false;
+    function cancel() {
       window.cancelAnimationFrame(raf);
+      raf = 0;
+      holding = false;
+      fired = false;
+      activePointerId = null;
       progress(0);
       button.classList.remove('pressed');
     }
 
+    function up(event) {
+      if (!holding) return;
+      if (activePointerId !== null && event.pointerId !== activePointerId) return;
+      cancel();
+    }
+
+    registerInputCanceller(cancel);
     button.addEventListener('pointerdown', down);
     button.addEventListener('pointerup', up);
     button.addEventListener('pointercancel', up);
@@ -594,10 +637,12 @@
     var downY = 0;
     var pressed = false;
     var moved = false;
+    var activePointerId = null;
 
     function down(event) {
       if (pressed) return;
       event.preventDefault();
+      activePointerId = event.pointerId;
       if (button.setPointerCapture && event.pointerId != null) {
         try { button.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
       }
@@ -608,23 +653,33 @@
       button.classList.add('pressed');
     }
     function move(event) {
-      if (!pressed) return;
+      if (!pressed || event.pointerId !== activePointerId) return;
       if (Math.abs(event.clientX - downX) > VN_SLOP_DP || Math.abs(event.clientY - downY) > VN_SLOP_DP) moved = true;
+    }
+    function cancel() {
+      pressed = false;
+      moved = false;
+      activePointerId = null;
+      button.classList.remove('pressed');
     }
     function up(event) {
       if (!pressed) return;
+      if (activePointerId !== null && event.pointerId !== activePointerId) return;
       var wasPressed = pressed;
-      pressed = false;
-      button.classList.remove('pressed');
-      if (wasPressed && !moved && event.type !== 'pointercancel') {
+      var wasMoved = moved;
+      var cancelled = event.type === 'pointercancel' || event.type === 'lostpointercapture';
+      cancel();
+      if (wasPressed && !wasMoved && !cancelled) {
         haptic('tap');
         onTrigger();
       }
     }
+    registerInputCanceller(cancel);
     button.addEventListener('pointerdown', down);
     button.addEventListener('pointermove', move);
     button.addEventListener('pointerup', up);
     button.addEventListener('pointercancel', up);
+    button.addEventListener('lostpointercapture', up);
   }
 
   // ---------- backlog button ----------
@@ -636,6 +691,7 @@
     var lastY = 0;
     var downTime = 0;
     var accumulated = 0;
+    var activePointerId = null;
 
     function flickMode() {
       if (state.activePreset === 'サノバウィッチ' || state.activePreset === '天神乱漫') return true;
@@ -649,6 +705,7 @@
     function down(event) {
       if (pressed) return;
       event.preventDefault();
+      activePointerId = event.pointerId;
       if (button.setPointerCapture && event.pointerId != null) {
         try { button.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
       }
@@ -662,7 +719,7 @@
     }
 
     function move(event) {
-      if (!pressed) return;
+      if (!pressed || event.pointerId !== activePointerId) return;
       var dy = event.clientY - lastY;
       lastY = event.clientY;
       if (!moved && Math.abs(event.clientY - downY) > VN_SLOP_DP) moved = true;
@@ -676,28 +733,42 @@
       }
     }
 
+    function cancel() {
+      pressed = false;
+      moved = false;
+      accumulated = 0;
+      activePointerId = null;
+      button.classList.remove('pressed');
+    }
+
     function up(event) {
       if (!pressed) return;
+      if (activePointerId !== null && event.pointerId !== activePointerId) return;
       var wasPressed = pressed;
+      var wasMoved = moved;
+      var wasFlick = flickMode();
       var elapsed = performance.now() - downTime;
-      pressed = false;
-      button.classList.remove('pressed');
-      if (wasPressed && flickMode() && moved && elapsed <= BACKLOG_FLICK_MAX_TIME) {
+      var cancelled = event.type === 'pointercancel' || event.type === 'lostpointercapture';
+      cancel();
+      if (cancelled) return;
+      if (wasPressed && wasFlick && wasMoved && elapsed <= BACKLOG_FLICK_MAX_TIME) {
         var totalDy = event.clientY - downY;
         if (Math.abs(totalDy) >= BACKLOG_FLICK_THRESHOLD_DP) {
           haptic('tap');
           sendBacklogPageKey(totalDy < 0);
         }
-      } else if (wasPressed && !moved && elapsed <= BACKLOG_TAP_MAX_TIME) {
+      } else if (wasPressed && !wasMoved && elapsed <= BACKLOG_TAP_MAX_TIME) {
         haptic('tap');
         sendKeySequence('backlog');
       }
     }
 
+    registerInputCanceller(cancel);
     button.addEventListener('pointerdown', down);
     button.addEventListener('pointermove', move);
     button.addEventListener('pointerup', up);
     button.addEventListener('pointercancel', up);
+    button.addEventListener('lostpointercapture', up);
   }
 
   // ---------- mouse pad (MousePadView.kt) ----------
@@ -1008,8 +1079,27 @@
       resetGestureState();
     }
 
+    function cancelPadInput(releaseInput) {
+      window.clearTimeout(longPressTimer);
+      if (moveFrame) {
+        window.cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
+      if (releaseInput) {
+        if (leftButtonHeld) pointerButton('left', false);
+        else if (gesture === BUTTON_LEFT) pointerButton('left', false);
+        else if (gesture === BUTTON_RIGHT) pointerButton('right', false);
+      }
+      pointers = {};
+      activeIds = [];
+      resetGestureState();
+    }
+
+    registerInputCanceller(cancelPadInput);
+
     pad.addEventListener('pointerdown', function (event) {
       event.preventDefault();
+      if (pointers[event.pointerId]) return;
       flushPendingMove();
       var p = relative(event);
       if (pad.setPointerCapture && event.pointerId != null) {
@@ -1045,6 +1135,7 @@
 
     pad.addEventListener('pointerup', function (event) {
       flushPendingMove();
+      if (!pointers[event.pointerId]) return;
       var p = relative(event);
       pointers[event.pointerId] = p;
       if (activeIds.length === 1) finishGesture(false);
@@ -1055,9 +1146,13 @@
 
     pad.addEventListener('pointercancel', function (event) {
       flushPendingMove();
-      finishGesture(true);
-      pointers = {};
-      activeIds = [];
+      cancelPadInput(true);
+    });
+
+    pad.addEventListener('lostpointercapture', function (event) {
+      if (!pointers[event.pointerId]) return;
+      flushPendingMove();
+      cancelPadInput(true);
     });
 
     function layoutGuide() {
@@ -1371,6 +1466,7 @@
   }
 
   function setSettingsVisible(visible) {
+    if (visible !== settingsVisible) cancelAllInput(true);
     settingsVisible = visible;
     $('settings-screen').hidden = !visible;
     el.settings.classList.toggle('toggle-active', visible);
@@ -1754,7 +1850,11 @@
 
   function setupEvents() {
     el.settings.addEventListener('click', function () { setSettingsVisible(!settingsVisible); });
-    el.mouse.addEventListener('click', function () { mouseMode = !mouseMode; renderMode(); });
+    el.mouse.addEventListener('click', function () {
+      cancelAllInput(true);
+      mouseMode = !mouseMode;
+      renderMode();
+    });
     el.presetButton.addEventListener('click', showPresetPicker);
 
     setupHold(el.save, 'save', '--btn-save-progress', '--btn-save-progress-end');
@@ -1781,9 +1881,15 @@
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
+        cancelAllInput(true);
         if (W && W.releaseAll) W.releaseAll();
       }
     });
+    window.addEventListener('blur', function () {
+      // The SDK releases held input on blur; only clear the local state.
+      cancelAllInput(false);
+    });
+    window.addEventListener('pagehide', function () { cancelAllInput(true); });
   }
 
   function setupW2inEvents() {
@@ -1794,9 +1900,16 @@
     W.on('transport', function (event) {
       connectionState = event && event.state === 'connected' ? 'connected'
         : event && event.state === 'disconnected' ? 'disconnected' : 'connecting';
+      if (connectionState === 'disconnected') cancelAllInput(false);
       renderConnection();
     });
-    W.on('permissions', function () { /* permission changes do not stop the pad */ });
+    W.on('permissions', function (event) {
+      if (event && event.revoked && event.revoked.length) cancelAllInput(false);
+    });
+    W.on('released', function () {
+      // The Runtime already released held input; do not send it again.
+      cancelAllInput(false);
+    });
     W.on('error', function (event) {
       if (event && event.message) window.W2INNative && window.W2INNative.log && window.W2INNative.log(event.message);
     });
@@ -1820,7 +1933,11 @@
     renderMode();
     connectionState = 'connecting';
     renderConnection();
-    loadState().then(function () {
+    loadState().catch(function () {
+      ensureDefaultPreset();
+      mapping = M.cloneMappings(state.presets[state.activePreset]);
+      toast(t('storageLoadFailed'), true);
+    }).then(function () {
       renderAll();
       if (W && W.whenReady) {
         W.whenReady().then(applySession);

@@ -25,9 +25,9 @@ W2IN の参照は 1 つのバージョンに揃えず、資料ごとの実際の
 
 | 対象 | 参照 | 用途 |
 | --- | --- | --- |
-| W2IN 仕様・schema・SDK 型定義 | `v0.1.0-beta.9` / `2b0fed6` | `spec/w2in-0.1/` の参照コピー（manifest schema / w2in-sdk.d.ts） |
-| W2IN パッケージ形式・アイコン検証 | `v0.1.0-beta.8` / `9b921d2` | `tools/build_w2in.py` の独立実装。形式文書・schema・SDK は beta.9 でも同一 |
-| W2IN ポインタ経路 | `v0.1.0-beta.7` / `f933ebd` | `pointer.move` の倍率確認。beta.8 / beta.9 でも同一 |
+| W2IN 仕様・schema・SDK 型定義 | `spec-v1.0` / `e1abd50`（W2IN 1.0） | `spec/w2in-0.1/` の参照コピー（manifest schema / w2in-sdk.d.ts） |
+| W2IN パッケージ形式・アイコン検証 | `v0.1.0-beta.8` / `9b921d2` | `tools/build_w2in.py` の独立実装。W2IN 1.0 でもパッケージ形式は 0.1 のまま |
+| W2IN ポインタ経路 | `v0.1.0-beta.7` / `f933ebd` | `pointer.move` の倍率確認。beta.8 / beta.9 / W2IN 1.0 でも同一（`e1abd50` の実装を確認） |
 | WingRDP Display | `v1.4.2` / `f2656aa` | TCP 入力プロトコル、`SENSITIVITY = 2` の確認 |
 
 W2IN の SDK は実行時に `/__w2in/sdk.js` として配信される。このリポジトリには
@@ -50,3 +50,4 @@ UI XML の固定 dp 値（32 dp の接続ドット = 86 px など）から推定
 | 0.2.2 | 本家アイコンを `assets/icon.png` として追加し、manifest の `icon` に指定（W2IN beta.8 の PackageReader で検証、beta.7 でも実行可能。`docs/icon-migration.md`） |
 | 0.2.3 | 公式配布鍵 `dev.w2in.pads` による Ed25519 署名を追加（Pre-release）。`SIGNING.md`, `docs/versioning.md`, `docs/migration-unsigned-to-signed.md` |
 | 1.0.0 | 初の正式版。VN / FX のライセンス画面を整理・統一し、`LICENSE` / `NOTICE` / `THIRD_PARTY_NOTICES.md` を各パッケージに同梱。開発者表記を KAKURITU-P に整理（パッケージ ID・署名者・署名鍵は不変）。`docs/release-notes-v1.0.0.md` |
+| 1.0.1 | 保守リリース。VN の設定画面はみ出し、pointercancel、pointer ID、ライフサイクル、FX の割り当て余白、入力ライフサイクル、リサイズ、ストレージ失敗を修正。W2IN 1.0 を参照規格に更新。`docs/release-notes-v1.0.1.md` |

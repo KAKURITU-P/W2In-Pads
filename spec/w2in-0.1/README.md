@@ -1,7 +1,8 @@
 # W2IN 0.1 reference material
 
-Pinned reference: **W2IN `v0.1.0-beta.9` / `2b0fed6`**
-(<https://github.com/KAKURITU-P/W2In>).
+Pinned reference: **W2IN `spec-v1.0` / `e1abd50`**
+(<https://github.com/KAKURITU-P/W2In>). This is the W2IN 1.0 specification;
+the package format remains 0.1 and the session protocol remains 1.
 
 Files kept here:
 

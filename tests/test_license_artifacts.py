@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify license documents, in-app license data and the v1.0.0 artifacts."""
+"""Verify license documents, in-app license data and the v1.0.1 artifacts."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_w2in  # noqa: E402
+import jsonschema  # noqa: E402
 
 PINNED = ROOT / "signing" / "dev.w2in.pads.json"
 # Fingerprint of the key that signed the published v0.2.3 pre-release.
@@ -67,13 +68,29 @@ class ReleasePackageLicenseTest(unittest.TestCase):
         self.assertTrue(package.is_file(), f"missing {package}; run tools/build_release.py")
         return build_w2in.verify_package_full(package.read_bytes())
 
-    def test_packages_are_version_1_0_0(self) -> None:
-        for _, name, package_id in PACKAGES:
+    def test_packages_are_version_1_0_1(self) -> None:
+        for source, name, package_id in PACKAGES:
             full = self.load(name)
+            manifest = json.loads(
+                (ROOT / "packages" / source / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(full["manifest"]["id"], package_id, name)
-            self.assertEqual(full["manifest"]["version"], "1.0.0", name)
+            self.assertEqual(full["manifest"]["version"], "1.0.1", name)
+            self.assertEqual(full["manifest"]["version"], manifest["version"], name)
             self.assertEqual(full["manifest"]["specVersion"], "0.1", name)
             self.assertEqual(full["manifest"]["protocol"], {"min": 1, "max": 1}, name)
+
+    def test_manifests_match_the_official_schema(self) -> None:
+        schema = json.loads(
+            (ROOT / "spec" / "w2in-0.1" / "manifest.schema.json").read_text(encoding="utf-8"))
+        for source, name, _ in PACKAGES:
+            manifest = json.loads(
+                (ROOT / "packages" / source / "manifest.json").read_text(encoding="utf-8"))
+            # The source manifest is a template: integrity.files is generated
+            # by the builder, so validate the rest against the official schema.
+            source_manifest = dict(manifest)
+            source_manifest.pop("integrity", None)
+            jsonschema.validate(source_manifest, schema)
+            jsonschema.validate(self.load(name)["manifest"], schema)
 
     def test_packages_contain_the_license_documents(self) -> None:
         for source, name, _ in PACKAGES:

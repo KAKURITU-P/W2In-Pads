@@ -54,12 +54,12 @@ application or its dependencies part of a W2IN package.
 
 | Material | Reference | Use |
 | --- | --- | --- |
-| `spec/w2in-0.1/manifest.schema.json` | `v0.1.0-beta.9` / `2b0fed6` | Verbatim reference copy (source repo only) |
-| `spec/w2in-0.1/w2in-sdk.d.ts` | `v0.1.0-beta.9` / `2b0fed6` | Verbatim reference copy (source repo only) |
+| `spec/w2in-0.1/manifest.schema.json` | `spec-v1.0` / `e1abd50` (W2IN 1.0) | Verbatim reference copy (source repo only) |
+| `spec/w2in-0.1/w2in-sdk.d.ts` | `spec-v1.0` / `e1abd50` (W2IN 1.0) | Verbatim reference copy (source repo only) |
 | Package manifest format | W2IN 0.1 public schema | `packages/*/manifest.json`, `tools/build_w2in.py` |
-| Package format / icon validation | `v0.1.0-beta.8` / `9b921d2` | Independent Python implementation of the public format; the format documents, schema and SDK are unchanged in beta.9 |
+| Package format / icon validation | `v0.1.0-beta.8` / `9b921d2` | Independent Python implementation of the public format; W2IN 1.0 keeps the package format at 0.1 and the manifests validate against the W2IN 1.0 schema |
 | Runtime SDK calls (`/__w2in/sdk.js`) | Served by the Runtime; 0.1 API | `packages/*/content/app.js` |
-| Pointer-scaling check | `v0.1.0-beta.7` / `f933ebd` | Verified against the source; the pointer path is unchanged in beta.8 and beta.9 |
+| Pointer-scaling check | `v0.1.0-beta.7` / `f933ebd` | Verified against the source; the pointer path is unchanged through W2IN 1.0 (`e1abd50`) |
 
 - The W2IN Runtime, Runtime Core, Box, transports and Android application are
   not included in this repository or in the packages.

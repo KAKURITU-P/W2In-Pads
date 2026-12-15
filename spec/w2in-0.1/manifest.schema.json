@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://w2in.dev/schemas/0.1/manifest.schema.json",
+  "$id": "urn:w2in:schema:0.1:manifest",
+  "$comment": "Stable identifier, not a fetch URL. The previous https://w2in.dev/... value was an opaque label; w2in.dev was not confirmed to be project-controlled.",
   "title": "W2IN package manifest",
   "description": "manifest.json at the root of a .w2in ZIP. W2IN 0.1 Beta. Only specVersion, id, name, version, entry and protocol are structurally required; integrity and permissions are optional. Unknown properties are currently ignored by the reference runtime.",
   "type": "object",
@@ -33,7 +34,8 @@
     },
     "version": {
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.-]+)?$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "description": "SemVer MAJOR.MINOR.PATCH with optional pre-release and build metadata. The runtime additionally limits core numbers to Int.MAX_VALUE."
     },
     "entry": {
       "type": "string",
@@ -44,8 +46,8 @@
     "icon": {
       "type": "string",
       "maxLength": 180,
-      "pattern": "^(?!manifest\\.json$)(?!META-INF/)(?!\\.w2in/)(?!__w2in/)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\u0000]+\\.(png|jpg|jpeg)$",
-      "description": "Optional package-relative PNG/JPEG icon path."
+      "pattern": "^(?!manifest\\.json$)(?!META-INF/)(?!\\.w2in/)(?!__w2in/)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*[\\\\:\\u0000])[^/]+(?:/[^/]+)*\\.(png|jpg|jpeg)$",
+      "description": "Optional package-relative PNG/JPEG icon path. The runtime also checks existence, 512 KiB size, image header and 1024x1024 dimensions."
     },
     "description": {
       "type": "string",
@@ -91,6 +93,7 @@
         },
         {
           "type": "object",
+          "$comment": "The runtime limits required+optional to 16 entries in total and rejects a permission listed in both arrays. These cross-field limits are not expressible in JSON Schema.",
           "properties": {
             "required": {
               "type": "array",

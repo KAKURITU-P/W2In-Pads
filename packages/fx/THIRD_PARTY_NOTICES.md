@@ -46,13 +46,14 @@ upstream dependency libraries.
   bundled in this package).
 - Reference pins (file by file):
   - `spec/w2in-0.1/manifest.schema.json` and `spec/w2in-0.1/w2in-sdk.d.ts`
-    in the source repository are copies of W2IN `v0.1.0-beta.9` /
-    `2b0fed6`. They are development reference material and are **not**
-    included in this package.
+    in the source repository are copies of W2IN `spec-v1.0` /
+    `e1abd50` (W2IN 1.0). They are development reference material and are
+    **not** included in this package.
   - The package format was reviewed against `v0.1.0-beta.8` / `9b921d2`
-    (the format documents, schema and SDK are unchanged in beta.9).
+    (W2IN 1.0 keeps the package format at 0.1, and these manifests validate
+    against the W2IN 1.0 schema).
   - Pointer behaviour was checked against `v0.1.0-beta.7` / `f933ebd` and
-    is unchanged in beta.8 and beta.9.
+    is unchanged through W2IN 1.0 (`e1abd50`).
 
 Not included: W2IN Runtime, Runtime Core, Box, transports and the Android
 application.

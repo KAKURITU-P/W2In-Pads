@@ -480,14 +480,14 @@ input[type="text"] { user-select: text; -webkit-user-select: text; }
   color: var(--text-hint);
   font-size: 12px;
 }
-.slot-row select { flex: 1; }
-.slot-text {
+.slot-row select { flex: 1; min-width: 0; }
+input.slot-text {
   display: none;
   margin: 4px 0 0 34px;
   width: calc(100% - 34px);
   text-align: center;
 }
-.slot-text.visible { display: block; }
+input.slot-text.visible { display: block; }
 
 /* ---------- dialogs ---------- */
 

@@ -1,7 +1,7 @@
 {
-  "runAt": "2026-12-15",
-  "environment": "Chromium preview (393x451 iframes), mock /__w2in/sdk.js, W2IN v0.1.0-beta.9 reference (pointer semantics checked at beta.7, unchanged through beta.9)",
-  "passed": 21,
+  "runAt": "2026-12-16",
+  "environment": "Chromium preview (393x451 iframes unless resized), mock /__w2in/sdk.js (W2IN 0.1 API, W2IN 1.0 reference)",
+  "passed": 34,
   "failed": 0,
   "lines": [
     "PASS VN layout uses MainActivity weights",
@@ -24,6 +24,19 @@
     "PASS VN migrates the previous W2IN vn.settings storage",
     "PASS FX migrates the previous W2IN fx.state storage",
     "PASS VN license dialog: ja/en, full text, scroll and close without input",
-    "PASS FX license dialog: ja/en, full text, scroll and close without input"
+    "PASS FX license dialog: ja/en, full text, scroll and close without input",
+    "PASS VN settings text field matches the dropdown width at several viewports",
+    "PASS VN backlog ignores pointer cancel and foreign pointers",
+    "PASS VN save hold: foreign pointer, cancel and runtime release",
+    "PASS VN trackpad: runtime release does not resend a button up",
+    "PASS FX assignment dialog: input margins and narrow viewport",
+    "PASS FX trackpad: runtime release does not resend a button up",
+    "PASS FX resize during a trackpad gesture cancels it",
+    "PASS FX inertia stops on pointer cancel",
+    "PASS FX pointer cancel restores a dragged component",
+    "PASS FX storage read failure keeps the saved data",
+    "PASS FX storage write failure is reported",
+    "PASS VN storage read failure keeps the saved data",
+    "PASS VN storage write failure is reported"
   ]
 }

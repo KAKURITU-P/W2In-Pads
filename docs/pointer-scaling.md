@@ -16,7 +16,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 
 | 役割 | リポジトリ / コミット | 根拠 |
 | --- | --- | --- |
-| 移植先 | W2IN `v0.1.0-beta.9` / `2b0fed6`（beta.7〜beta.9 でも同一） | `docs/04-protocol.md`, `runtime-core`, `transport-legacy` |
+| 移植先 | W2IN `spec-v1.0` / `e1abd50`（W2IN 1.0。`pointer.move` の経路は beta.7〜beta.9 から同一） | `docs/04-protocol.md`, `runtime-core`, `transport-legacy` |
 | ホスト | WingRDP `v1.4.2` / `f2656aa` | `main-client/.../MainActivity.kt`, `docs/INPUT_PROTOCOL.md` |
 | 本家 VN | `V1.0.1-9-g968e1d9` | `MousePadView.emitMove` |
 | 本家 FX | `V1.0.1` | `GridPadView.emitTpMove` |
@@ -33,7 +33,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 4. 本家パッド: `dx = (指の移動量 * sensitivity).toInt()` を送り、Display が
    さらに 2 倍する。
 
-したがって、実際の beta.7〜beta.9 の経路で本家と一致するのは
+したがって、実際の beta.7〜beta.9 および W2IN 1.0 の経路で本家と一致するのは
 **パッケージの dx = 本家パッドの dx（倍率 1.0）** である。
 
 ## 4. なぜ以前は 1/2 だったか
@@ -46,7 +46,7 @@ W2IN 版ではパッドが `pointer.move` を送り、Runtime が `InputEvent.Po
 
 | adapter の実際の挙動 | 本家に合わせる倍率 |
 | --- | --- |
-| `dx` をそのまま送る（beta.7〜beta.9 の実装） | **1.0**（採用） |
+| `dx` をそのまま送る（beta.7〜beta.9 / W2IN 1.0 の実装） | **1.0**（採用） |
 | 文書どおり `dx*2` を送る | 0.5 |
 
 ## 5. 実装

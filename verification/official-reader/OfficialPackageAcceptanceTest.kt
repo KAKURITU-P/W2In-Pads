@@ -32,7 +32,7 @@ class OfficialPackageAcceptanceTest {
         for ((name, id) in expected) {
             val loaded = PackageReader.read(File(dist, name))
             assertEquals(name, id, loaded.manifest.id)
-            assertEquals(name, "1.0.0", loaded.manifest.version)
+            assertEquals(name, "1.0.1", loaded.manifest.version)
             assertEquals(name, "0.1", loaded.manifest.specVersion)
             assertEquals(name, 1, loaded.manifest.protocol.min)
             assertEquals(name, 1, loaded.manifest.protocol.max)

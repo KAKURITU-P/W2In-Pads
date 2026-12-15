@@ -645,7 +645,7 @@
       assert(text.indexOf('Apache License') >= 0, lang + ': license full text');
       assert(text.indexOf('WingRDPad-VN') >= 0, lang + ': upstream attribution');
       assert(text.indexOf('dev.w2in.vn') >= 0, lang + ': package id');
-      assert(text.indexOf('1.0.0') >= 0, lang + ': package version');
+      assert(text.indexOf(win.W2IN_LICENSE_DATA.package.version) >= 0, lang + ': package version');
       assert(text.indexOf(lang === 'ja' ? '開発者' : 'Developer') >= 0, lang + ': localized label');
       assert(text.indexOf(lang === 'ja' ? '第三者帰属表示' : 'Third-party notices') >= 0,
         lang + ': localized section title');
@@ -679,7 +679,7 @@
       assert(text.indexOf('Apache License') >= 0, lang + ': license full text');
       assert(text.indexOf('WingRDPad-FX') >= 0, lang + ': upstream attribution');
       assert(text.indexOf('dev.w2in.fx') >= 0, lang + ': package id');
-      assert(text.indexOf('1.0.0') >= 0, lang + ': package version');
+      assert(text.indexOf(win.W2IN_LICENSE_DATA.package.version) >= 0, lang + ': package version');
       assert(text.indexOf(lang === 'ja' ? '開発者' : 'Developer') >= 0, lang + ': localized label');
       assert(text.indexOf(lang === 'ja' ? '第三者帰属表示' : 'Third-party notices') >= 0,
         lang + ': localized section title');
@@ -691,6 +691,358 @@
       equal(events(win), [], lang + ': license UI sends no RDP input');
       frame.remove();
     }
+  });
+
+  // ---------- v1.0.1 regressions ----------
+
+  function resizeFrame(frame, width, height) {
+    frame.style.width = width + 'px';
+    frame.style.height = height + 'px';
+    return sleep(180);
+  }
+
+  test('VN settings text field matches the dropdown width at several viewports', async function () {
+    var configs = [
+      { lang: 'ja', theme: 'light', w: 393, h: 451 },
+      { lang: 'en', theme: 'dark', w: 320, h: 400 },
+      { lang: 'ja', theme: 'light', w: 700, h: 360 }
+    ];
+    for (var index = 0; index < configs.length; index++) {
+      var config = configs[index];
+      var frame = await loadFrame('/packages/vn/content/index.html?lang=' + config.lang +
+        '&theme=' + config.theme);
+      await resizeFrame(frame, config.w, config.h);
+      var win = frame.contentWindow;
+      var doc = frame.contentDocument;
+      doc.getElementById('btn-settings').click();
+      var block = doc.querySelector('.slot-block');
+      var select = block.querySelector('select');
+      select.value = '1';
+      select.dispatchEvent(new win.Event('change', { bubbles: true }));
+      var input = block.querySelector('input.slot-text');
+      assert(input.classList.contains('visible'), 'text field is visible');
+      var sr = select.getBoundingClientRect();
+      var ir = input.getBoundingClientRect();
+      var card = block.closest('.card').getBoundingClientRect();
+      var tag = config.lang + '@' + config.w + 'x' + config.h;
+      assert(Math.abs(ir.left - sr.left) <= 1, tag + ': left edges match (' + ir.left + ' vs ' + sr.left + ')');
+      assert(Math.abs(ir.right - sr.right) <= 1, tag + ': right edges match (' + ir.right + ' vs ' + sr.right + ')');
+      assert(ir.right <= card.right + 0.5, tag + ': field stays inside the card');
+      input.focus();
+      assert(doc.activeElement === input, tag + ': field accepts focus');
+      frame.remove();
+    }
+  });
+
+  test('VN backlog ignores pointer cancel and foreign pointers', async function () {
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var backlog = doc.getElementById('btn-backlog');
+    clear(win);
+    point(win, backlog, 'pointerdown', 31, 40, 120);
+    point(win, backlog, 'pointermove', 31, 40, 80);
+    point(win, backlog, 'pointercancel', 31, 40, 80);
+    equal(withoutHaptics(events(win)), [], 'cancel sends no flick or tap');
+    clear(win);
+    point(win, backlog, 'pointerdown', 32, 40, 40);
+    point(win, backlog, 'pointerup', 33, 40, 40);
+    equal(withoutHaptics(events(win)), [], 'a different pointer does not release the press');
+    point(win, backlog, 'pointerup', 32, 40, 40);
+    equal(withoutHaptics(events(win)), [
+      { type: 'key.down', code: 19, extended: false },
+      { type: 'key.up', code: 19, extended: false }
+    ], 'the starting pointer still taps');
+
+    var auto = doc.getElementById('btn-auto');
+    clear(win);
+    point(win, auto, 'pointerdown', 34, 40, 20);
+    point(win, auto, 'pointerup', 35, 40, 20);
+    equal(withoutHaptics(events(win)), [], 'a different pointer does not trigger Auto');
+    point(win, auto, 'pointerup', 34, 40, 20);
+    equal(withoutHaptics(events(win)), [
+      { type: 'key.down', code: 30, extended: false },
+      { type: 'key.up', code: 30, extended: false }
+    ], 'the starting pointer triggers Auto');
+    frame.remove();
+  });
+
+  test('VN save hold: foreign pointer, cancel and runtime release', async function () {
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var save = doc.getElementById('btn-save');
+    var rect = save.getBoundingClientRect();
+    function at(type, id) { point(win, save, type, id, rect.width / 2, rect.height / 2); }
+
+    clear(win);
+    at('pointerdown', 41);
+    await sleep(300);
+    at('pointerup', 42);
+    await sleep(400);
+    equal(withoutHaptics(events(win)), [
+      { type: 'key.down', code: 31, extended: false },
+      { type: 'key.up', code: 31, extended: false }
+    ], 'hold completes once despite a foreign pointerup');
+    at('pointerup', 41);
+
+    clear(win);
+    at('pointerdown', 43);
+    await sleep(300);
+    at('pointercancel', 43);
+    await sleep(400);
+    equal(events(win), [], 'pointercancel stops the hold');
+
+    clear(win);
+    at('pointerdown', 44);
+    await sleep(200);
+    win.__W2IN_EMIT('released', { v: 1, type: 'input.released', reason: 'test', count: 1, sent: 1 });
+    await sleep(450);
+    equal(events(win), [], 'Runtime release stops the hold');
+
+    clear(win);
+    at('pointerdown', 45);
+    await sleep(200);
+    win.dispatchEvent(new win.Event('blur'));
+    await sleep(400);
+    equal(events(win), [], 'blur stops the hold');
+    at('pointerup', 45);
+    frame.remove();
+  });
+
+  test('VN trackpad: runtime release does not resend a button up', async function () {
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    doc.getElementById('btn-mouse').click();
+    var pad = doc.getElementById('mouse-pad');
+    clear(win);
+    point(win, pad, 'pointerdown', 51, 100, 100);
+    await sleep(460);
+    win.__W2IN_EMIT('released', { v: 1, type: 'input.released', reason: 'test', count: 1, sent: 1 });
+    point(win, pad, 'pointerup', 51, 100, 100);
+    equal(withoutHaptics(events(win)), [
+      { type: 'pointer.button', button: 'left', down: true }
+    ], 'only the original button down is sent');
+
+    clear(win);
+    point(win, pad, 'pointerdown', 52, 100, 100);
+    await sleep(460);
+    point(win, pad, 'pointercancel', 52, 100, 100);
+    equal(withoutHaptics(events(win)), [
+      { type: 'pointer.button', button: 'left', down: true },
+      { type: 'pointer.button', button: 'left', down: false }
+    ], 'pointercancel releases a held button');
+
+    clear(win);
+    point(win, pad, 'pointerdown', 53, 100, 100);
+    point(win, pad, 'pointerup', 54, 100, 100);
+    point(win, pad, 'pointermove', 53, 140, 100);
+    point(win, pad, 'pointerup', 53, 140, 100);
+    equal(withoutHaptics(events(win)), [{ type: 'pointer.move', dx: 40, dy: 0 }],
+      'a foreign pointerup does not end the move gesture');
+    frame.remove();
+  });
+
+  test('FX assignment dialog: input margins and narrow viewport', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja');
+    await resizeFrame(frame, 320, 400);
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 320 / 20, ch = 400 / 24;
+    tap(win, canvas, 61, 17.5 * cw, ch);
+    point(win, canvas, 'pointerdown', 62, 4 * cw + 9, 2 * ch + 9);
+    point(win, canvas, 'pointerup', 62, 4 * cw + 9, 2 * ch + 9);
+    var dialog = doc.getElementById('assign-dialog');
+    assert(dialog.open, 'assignment dialog opens');
+    var input = dialog.querySelector('.assign-row input[type="text"]');
+    var style = win.getComputedStyle(input);
+    equal([style.marginTop, style.marginBottom], ['0px', '0px'], 'no dialog margin on the assignment input');
+    var row = input.closest('.assign-row').getBoundingClientRect();
+    var ir = input.getBoundingClientRect();
+    var dr = dialog.getBoundingClientRect();
+    assert(ir.right <= row.right + 0.5, 'input stays inside its row');
+    assert(row.right <= dr.right + 0.5, 'row stays inside the dialog');
+    doc.getElementById('assign-cancel').click();
+    frame.remove();
+  });
+
+  test('FX trackpad: runtime release does not resend a button up', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    clear(win);
+    point(win, canvas, 'pointerdown', 71, 8 * cw, 14 * ch);
+    await sleep(460);
+    win.__W2IN_EMIT('released', { v: 1, type: 'input.released', reason: 'test', count: 1, sent: 1 });
+    point(win, canvas, 'pointerup', 71, 8 * cw, 14 * ch);
+    await sleep(40);
+    equal(withoutHaptics(events(win)), [
+      { type: 'pointer.button', button: 'left', down: true }
+    ], 'only the original button down is sent');
+
+    clear(win);
+    point(win, canvas, 'pointerdown', 72, 8 * cw, 14 * ch);
+    await sleep(460);
+    win.dispatchEvent(new win.Event('blur'));
+    point(win, canvas, 'pointerup', 72, 8 * cw, 14 * ch);
+    await sleep(40);
+    equal(withoutHaptics(events(win)), [
+      { type: 'pointer.button', button: 'left', down: true }
+    ], 'blur clears the local hold without resending');
+
+    clear(win);
+    point(win, canvas, 'pointerdown', 73, 8 * cw, 14 * ch);
+    point(win, canvas, 'pointerup', 74, 8 * cw, 14 * ch);
+    point(win, canvas, 'pointermove', 73, 8 * cw + 20, 14 * ch);
+    point(win, canvas, 'pointerup', 73, 8 * cw + 20, 14 * ch);
+    await sleep(40);
+    assert(events(win).some(function (e) { return e.type === 'pointer.move' && e.dx === 20; }),
+      'a foreign pointerup does not end the trackpad gesture');
+    frame.remove();
+  });
+
+  test('FX resize during a trackpad gesture cancels it', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    clear(win);
+    point(win, canvas, 'pointerdown', 81, 7 * cw, 14 * ch);
+    point(win, canvas, 'pointermove', 81, 7 * cw + 12, 14 * ch);
+    await sleep(60);
+    var before = events(win).length;
+    await resizeFrame(frame, 320, 400);
+    point(win, canvas, 'pointermove', 81, 12 * cw, 18 * ch);
+    point(win, canvas, 'pointerup', 81, 12 * cw, 18 * ch);
+    await sleep(60);
+    var after = events(win).slice(before);
+    equal(after.filter(function (e) { return e.type === 'pointer.move'; }), [],
+      'no movement is computed across the old coordinate system');
+    frame.remove();
+  });
+
+  test('FX inertia stops on pointer cancel', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja&scroll=1&inertia=1');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    var tpY = 14 * ch;
+    clear(win);
+    point(win, canvas, 'pointerdown', 91, 5 * cw, tpY);
+    point(win, canvas, 'pointerdown', 92, 10 * cw, tpY);
+    for (var i = 1; i <= 3; i++) {
+      point(win, canvas, 'pointermove', 91, 5 * cw, tpY + i * 20);
+      point(win, canvas, 'pointermove', 92, 10 * cw, tpY + i * 20);
+      await sleep(20);
+    }
+    point(win, canvas, 'pointerup', 91, 5 * cw, tpY + 60);
+    point(win, canvas, 'pointerup', 92, 10 * cw, tpY + 60);
+    await sleep(80);
+    var before = events(win).length;
+    point(win, canvas, 'pointercancel', 999, 0, 0);
+    await sleep(250);
+    equal(events(win).length, before, 'no wheel events after cancel');
+    frame.remove();
+  });
+
+  test('FX pointer cancel restores a dragged component', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    tap(win, canvas, 93, 17.5 * cw, ch);
+    point(win, canvas, 'pointerdown', 94, 6 * cw, 4 * ch);
+    point(win, canvas, 'pointermove', 94, 10 * cw, 8 * ch);
+    point(win, canvas, 'pointercancel', 94, 10 * cw, 8 * ch);
+    tap(win, canvas, 95, 17.5 * cw, ch);
+    clear(win);
+    tap(win, canvas, 96, 6 * cw, 4 * ch);
+    equal(withoutHaptics(events(win)), [
+      { type: 'key.down', code: 30, extended: false },
+      { type: 'key.up', code: 30, extended: false }
+    ], 'the A key is back at its original cell');
+    frame.remove();
+  });
+
+  test('FX storage read failure keeps the saved data', async function () {
+    var saved = JSON.stringify({
+      presets: { Keep: [{ type: 'key', label: 'A', x: 4, y: 2, w: 4, h: 4, entries: [] }] },
+      activePreset: 'Keep'
+    });
+    localStorage.setItem('w2in.preview.fx.state', saved);
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja&storageRead=fail');
+    await sleep(200);
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    equal(localStorage.getItem('w2in.preview.fx.state'), saved, 'saved data is not overwritten');
+    equal(doc.getElementById('toast').textContent, '保存データを読み込めませんでした', 'read failure is reported');
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    clear(win);
+    tap(win, canvas, 98, 10 * cw, 7 * ch);
+    assert(events(win).some(function (e) { return e.type === 'key.down' && e.code === 28; }),
+      'the pad still runs with defaults');
+    frame.remove();
+    localStorage.removeItem('w2in.preview.fx.state');
+  });
+
+  test('FX storage write failure is reported', async function () {
+    var frame = await loadFrame('/packages/fx/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    var canvas = doc.getElementById('pad');
+    var cw = 393 / 20, ch = 451 / 24;
+    await sleep(150);
+    var before = localStorage.getItem('w2in.preview.fx.state');
+    win.__W2IN_SET_STORAGE_FAILURE(false, true);
+    tap(win, canvas, 97, 5 * cw, ch);
+    await sleep(150);
+    equal(doc.getElementById('toast').textContent, '設定を保存できませんでした', 'write failure is reported');
+    equal(localStorage.getItem('w2in.preview.fx.state'), before, 'saved data is unchanged');
+    frame.remove();
+  });
+
+  test('VN storage read failure keeps the saved data', async function () {
+    var saved = JSON.stringify({ Keep: { save: { entries: [{ text: 'K' }] } } });
+    localStorage.setItem('w2in.preview.key_presets', saved);
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja&storageRead=fail');
+    await sleep(200);
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    equal(localStorage.getItem('w2in.preview.key_presets'), saved, 'saved presets are not overwritten');
+    equal(doc.getElementById('toast').textContent, '保存データを読み込めませんでした', 'read failure is reported');
+    clear(win);
+    tap(win, doc.getElementById('btn-backlog'), 99, 40, 40);
+    assert(events(win).some(function (e) { return e.type === 'key.down' && e.code === 19; }),
+      'the pad still runs with defaults');
+    frame.remove();
+    ['key_presets', 'active_preset', 'key_mappings'].forEach(function (key) {
+      localStorage.removeItem('w2in.preview.' + key);
+    });
+  });
+
+  test('VN storage write failure is reported', async function () {
+    var frame = await loadFrame('/packages/vn/content/index.html?lang=ja');
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    await sleep(150);
+    doc.getElementById('btn-settings').click();
+    var before = localStorage.getItem('w2in.preview.key_presets');
+    win.__W2IN_SET_STORAGE_FAILURE(false, true);
+    var select = doc.querySelector('.slot-block select');
+    select.value = '2';
+    select.dispatchEvent(new win.Event('change', { bubbles: true }));
+    await sleep(150);
+    equal(doc.getElementById('toast').textContent, '設定を保存できませんでした', 'write failure is reported');
+    equal(localStorage.getItem('w2in.preview.key_presets'), before, 'saved presets are unchanged');
+    frame.remove();
   });
 
   // ---------- run ----------
