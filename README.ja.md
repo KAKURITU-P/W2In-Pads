@@ -30,6 +30,24 @@ W2In-Pads には、WingRDPad-VN / WingRDPad-FX の外観・操作感・入力挙
 
 各パッケージには `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md` を同梱します。VN / FX のライセンス画面（VN: 設定 > ライセンス、FX: 設定 > 編集 > ライセンス）からも、パッケージ内容、チェックサム、Apache License 2.0 本文を確認できます。
 
+## ネイティブ版と W2IN 版の比較
+
+ネイティブ版 WingRDPad から W2IN パッケージへの移行を検討する方向けに、左にネイティブ版、右に W2IN 版を並べています。どちらも同じ言語・テーマ・プリセット・主要なキー設定で撮影されています。
+
+W2IN 版は、使い慣れた操作パネルの外観や配置をそのまま利用できることを目指しています。動作が細部まで完全に同一であることは保証しません。パッケージのドキュメントも確認し、お使いの Runtime で試してください。
+
+### VN
+
+| ネイティブ版（WingRDPad VN） | W2IN 版（W2In-Pads VN） |
+| --- | --- |
+| ![WingRDPad VN ネイティブ版](docs/images/vn-native.webp) | ![W2IN 版 VN パッケージ](docs/images/vn-w2in.webp) |
+
+### FX
+
+| ネイティブ版（WingRDPad FX） | W2IN 版（W2In-Pads FX） |
+| --- | --- |
+| ![WingRDPad FX ネイティブ版](docs/images/fx-native.webp) | ![W2IN 版 FX パッケージ](docs/images/fx-w2in.webp) |
+
 ## 互換性
 
 | 項目 | 内容 |

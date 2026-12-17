@@ -30,6 +30,24 @@ The package IDs are unchanged from existing W2IN-compatible releases. Signed bui
 
 Each package includes `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`. Package contents, checksums, and Apache-2.0 text can also be reviewed from the in-package license screens (VN: Settings > License, FX: Settings > Edit > License).
 
+## Native app vs W2IN package
+
+If you are considering moving from the native WingRDPad apps to the W2IN packages, these comparisons show the native app (left) and the W2IN package (right). Both sides were captured with the same language, theme, preset and main key assignments.
+
+The W2IN versions aim to keep the familiar look and layout of the native panels. They do not guarantee identical behavior in every detail - check the package documentation and try them in your runtime.
+
+### VN
+
+| Native (WingRDPad VN) | W2IN (W2In-Pads VN) |
+| --- | --- |
+| ![WingRDPad VN native app](docs/images/vn-native.webp) | ![VN W2IN package](docs/images/vn-w2in.webp) |
+
+### FX
+
+| Native (WingRDPad FX) | W2IN (W2In-Pads FX) |
+| --- | --- |
+| ![WingRDPad FX native app](docs/images/fx-native.webp) | ![FX W2IN package](docs/images/fx-w2in.webp) |
+
 ## Compatibility
 
 | Item | Details |
