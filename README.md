@@ -1,8 +1,11 @@
 # W2In-Pads
 
-[???](README.ja.md) | [Portal](https://kakuritu-p.github.io/W2IN-Family/)
+[日本語](README.ja.md) | [Portal](https://kakuritu-p.github.io/W2IN-Family/)
 
-W2In-Pads is the repository for VN and FX Input packages used with W2IN. It develops and distributes these packages independently from the W2IN core.
+Ready-made W2IN Input packages for VN and FX use cases. Download a package and use it in a W2IN-compatible runtime without building an Input panel from scratch.
+
+- **Good for**: Users who want practical Input panels for visual novels or a customizable pad layout.
+- **What you get**: Signed VN/FX `.w2in` packages, package IDs/version info, and install/verification guidance.
 
 ## Get started
 

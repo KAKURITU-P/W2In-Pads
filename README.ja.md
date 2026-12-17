@@ -2,7 +2,10 @@
 
 [English](README.md) | [ポータル](https://kakuritu-p.github.io/W2IN-Family/)
 
-W2In-Pads は、W2IN で使う VN / FX Input パッケージを、W2IN 本体から独立して開発・配布するリポジトリです。
+VN / FX 用途向けの、すぐ使える W2IN Input パッケージです。パッケージをダウンロードして、W2IN 対応 Runtime に導入するだけで利用できます。
+
+- **こんな用途に**: ビジュアルノベル向け操作や、カスタマイズ可能なパッド Input をすぐ使いたい方。
+- **できること**: 署名済み VN/FX `.w2in` パッケージの入手、ID/バージョン確認、導入/検証手順の確認。
 
 ## はじめに
 
