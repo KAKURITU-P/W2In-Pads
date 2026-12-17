@@ -33,7 +33,7 @@ Each package includes `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`. Package
 | --- | --- |
 | W2IN reference | [KAKURITU-P/W2In](https://github.com/KAKURITU-P/W2In) (`spec-v1.0` / `e1abd50`, W2IN 1.0 reference; see [docs/versioning.md](docs/versioning.md)) |
 | Package format | `specVersion` 0.1 (w2in/v0.1) |
-| Session protocol | `protocolVersion` 1.0 |
+| Session protocol | `protocolVersion` 1 |
 | Icons | `assets/icon.png` referenced by manifest `icon`; icon display requires W2IN Box beta.8+ |
 
 ## Usage
