@@ -40,13 +40,13 @@ The W2IN versions aim to keep the familiar look and layout of the native panels.
 
 | Native (WingRDPad VN) | W2IN (W2In-Pads VN) |
 | --- | --- |
-| ![WingRDPad VN native app](docs/images/vn-native.webp) | ![VN W2IN package](docs/images/vn-w2in.webp) |
+| <img src="docs/images/vn-native.webp" alt="WingRDPad VN native app" width="240"> | <img src="docs/images/vn-w2in.webp" alt="VN W2IN package" width="240"> |
 
 ### FX
 
 | Native (WingRDPad FX) | W2IN (W2In-Pads FX) |
 | --- | --- |
-| ![WingRDPad FX native app](docs/images/fx-native.webp) | ![FX W2IN package](docs/images/fx-w2in.webp) |
+| <img src="docs/images/fx-native.webp" alt="WingRDPad FX native app" width="240"> | <img src="docs/images/fx-w2in.webp" alt="FX W2IN package" width="240"> |
 
 ## Compatibility
 

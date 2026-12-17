@@ -40,13 +40,13 @@ W2IN 版は、使い慣れた操作パネルの外観や配置をそのまま利
 
 | ネイティブ版（WingRDPad VN） | W2IN 版（W2In-Pads VN） |
 | --- | --- |
-| ![WingRDPad VN ネイティブ版](docs/images/vn-native.webp) | ![W2IN 版 VN パッケージ](docs/images/vn-w2in.webp) |
+| <img src="docs/images/vn-native.webp" alt="WingRDPad VN ネイティブ版" width="240"> | <img src="docs/images/vn-w2in.webp" alt="W2IN 版 VN パッケージ" width="240"> |
 
 ### FX
 
 | ネイティブ版（WingRDPad FX） | W2IN 版（W2In-Pads FX） |
 | --- | --- |
-| ![WingRDPad FX ネイティブ版](docs/images/fx-native.webp) | ![W2IN 版 FX パッケージ](docs/images/fx-w2in.webp) |
+| <img src="docs/images/fx-native.webp" alt="WingRDPad FX ネイティブ版" width="240"> | <img src="docs/images/fx-w2in.webp" alt="W2IN 版 FX パッケージ" width="240"> |
 
 ## 互換性
 
