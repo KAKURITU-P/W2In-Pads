@@ -53,7 +53,7 @@ The W2IN versions aim to keep the familiar look and layout of the native panels.
 | Item | Details |
 | --- | --- |
 | W2IN reference | [KAKURITU-P/W2In](https://github.com/KAKURITU-P/W2In) (`spec-v1.0` / `e1abd50`, W2IN 1.0 reference; see [docs/versioning.md](docs/versioning.md)) |
-| Package format | `specVersion` 0.1 (w2in/v0.1) |
+| Package format | `specVersion` 0.1 |
 | Session protocol | `protocolVersion` 1 |
 | Icons | `assets/icon.png` referenced by manifest `icon`; icon display requires W2IN Box beta.8+ |
 
@@ -84,7 +84,7 @@ For VN/FX behavior details and parity notes, see [docs/vn-fx-faithful-port.md](d
 - [docs/](docs/)
 - [CHANGELOG.md](CHANGELOG.md)
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- Local checks: `python tools/verify.py`, `python tools/build.py --signing-key <private-key.pem>`
+- Local checks: `python tools/build_w2in.py packages/vn dist/dev/VN.w2in` and `python tools/inspect_w2in.py dist/VN.w2in` (signed builds: see [SIGNING.md](SIGNING.md))
 
 ## License and notices
 

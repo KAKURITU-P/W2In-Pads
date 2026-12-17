@@ -53,7 +53,7 @@ W2IN 版は、使い慣れた操作パネルの外観や配置をそのまま利
 | 項目 | 内容 |
 | --- | --- |
 | W2IN 参照 | [KAKURITU-P/W2In](https://github.com/KAKURITU-P/W2In)（`spec-v1.0` / `e1abd50`、W2IN 1.0 参照。詳細は [docs/versioning.md](docs/versioning.md)） |
-| パッケージ形式 | `specVersion` 0.1（w2in/v0.1） |
+| パッケージ形式 | `specVersion` 0.1 |
 | セッションプロトコル | `protocolVersion` 1 |
 | アイコン | manifest の `icon` が `assets/icon.png` を参照。表示には W2IN Box beta.8 以降が必要 |
 
@@ -84,7 +84,7 @@ VN/FX の挙動詳細や忠実移植メモは [docs/vn-fx-faithful-port.md](docs
 - [docs/](docs/)
 - [CHANGELOG.md](CHANGELOG.md)
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- ローカル確認: `python tools/verify.py`、`python tools/build.py --signing-key <private-key.pem>`
+- ローカル確認: `python tools/build_w2in.py packages/vn dist/dev/VN.w2in` と `python tools/inspect_w2in.py dist/VN.w2in`（署名付きビルドは [SIGNING.md](SIGNING.md) 参照）
 
 ## ライセンスと帰属
 
